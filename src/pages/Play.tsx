@@ -1,0 +1,209 @@
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Pause, RotateCcw, Home } from 'lucide-react';
+import { GameEngine } from '@/game/engine';
+import { getChartForSong, generateAudioBuffer, CHORD_PROGRESSIONS } from '@/data/songs';
+import { parseChart } from '@/game/chartParser';
+import { useGameStore } from '@/store/gameStore';
+import { PlayResult, ChartData } from '@/game/types';
+
+export default function Play() {
+  const { songId, difficulty } = useParams<{ songId: string; difficulty: string }>();
+  const navigate = useNavigate();
+  const { setResult, saveBestScore, updateScore } = useGameStore();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const engineRef = useRef<GameEngine | null>(null);
+  const startTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleEnd = useCallback((result: PlayResult) => {
+    result.songId = songId ?? '';
+    setResult(result);
+    saveBestScore(result);
+    navigate(`/result/${songId}/${difficulty}`, { state: result });
+  }, [songId, difficulty, navigate, setResult, saveBestScore]);
+
+  useEffect(() => {
+    if (!canvasRef.current || !songId || !difficulty) return;
+
+    const canvas = canvasRef.current;
+    const engine = new GameEngine(canvas);
+    engineRef.current = engine;
+
+    const init = async () => {
+      try {
+        // Check for custom chart from import page
+        let chart: ChartData | null = null;
+        if (songId === 'custom') {
+          const customChart = sessionStorage.getItem('custom-chart');
+          if (customChart) {
+            chart = parseChart(customChart);
+            sessionStorage.removeItem('custom-chart');
+          }
+        } else {
+          chart = getChartForSong(songId, difficulty);
+        }
+
+        if (!chart) {
+          navigate('/chapters');
+          return;
+        }
+
+        await engine.loadChart(chart);
+
+        // Set chord data for harmonized hit sounds
+        const effectiveSongId = songId === 'custom' ? 'neon-pulse' : songId;
+        const bpm = chart.meta.bpm;
+        const chords = CHORD_PROGRESSIONS[effectiveSongId] ?? CHORD_PROGRESSIONS['neon-pulse'];
+        engine.setChordData(bpm, chords);
+
+        // Load audio — try real MP3 first, fallback to generated
+        let audioBuffer: AudioBuffer;
+        try {
+          const audioCtx = new AudioContext();
+          audioBuffer = await generateAudioBuffer(audioCtx, effectiveSongId, 120);
+        } catch (audioErr) {
+          console.warn('Failed to load MP3, generating fallback audio:', audioErr);
+          try {
+            const audioCtx2 = new AudioContext();
+            const sampleRate = audioCtx2.sampleRate;
+            const duration = 120;
+            const length = duration * sampleRate;
+            const fallbackBuffer = audioCtx2.createBuffer(2, length, sampleRate);
+            const left = fallbackBuffer.getChannelData(0);
+            const right = fallbackBuffer.getChannelData(1);
+            const beatDur = 60 / bpm;
+            for (let i = 0; i < length; i++) {
+              const t = i / sampleRate;
+              const beatPhase = (t % beatDur) / beatDur;
+              const freq = 220 + Math.sin(t * 0.5) * 50;
+              const env = Math.max(0, 1 - beatPhase * 4) * 0.15;
+              const s = Math.sin(2 * Math.PI * freq * t) * env;
+              left[i] = s;
+              right[i] = s;
+            }
+            audioBuffer = fallbackBuffer;
+          } catch (fallbackErr) {
+            console.error('Fallback audio also failed:', fallbackErr);
+            setError('音频加载失败，请刷新重试');
+            return;
+          }
+        }
+
+        await engine.loadAudioFromBuffer(audioBuffer);
+
+        engine.onEnd(handleEnd);
+        engine.onScore((s, c) => {
+          updateScore(s, c);
+        });
+        engine.onPause(() => setPaused(true));
+
+        setLoading(false);
+
+        // Auto start after brief delay
+        startTimerRef.current = setTimeout(() => {
+          engine.start();
+        }, 500);
+      } catch (err) {
+        console.error('Failed to load chart:', err);
+        setError(`加载失败: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    };
+
+    init();
+
+    return () => {
+      if (startTimerRef.current) {
+        clearTimeout(startTimerRef.current);
+        startTimerRef.current = null;
+      }
+      engine.destroy();
+    };
+  }, [songId, difficulty, navigate, handleEnd, updateScore]);
+
+  const handleResume = () => {
+    engineRef.current?.resume();
+    setPaused(false);
+  };
+
+  const handleRetry = () => {
+    setPaused(false);
+    navigate(0); // reload
+  };
+
+  const handleQuit = () => {
+    engineRef.current?.stop();
+    navigate('/chapters');
+  };
+
+  return (
+    <div className="fixed inset-0 bg-gradient-to-br from-[#2a2e38] to-[#323847] overflow-hidden">
+      <canvas
+        ref={canvasRef}
+        className="w-full h-full"
+        style={{ touchAction: 'none' }}
+      />
+
+      {/* Loading overlay */}
+      {loading && !error && (
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#2a2e38] to-[#323847] z-20">
+          <div className="text-center">
+            <div className="w-12 h-12 border-2 border-[#e8eef6]/20 border-t-[#e8eef6] rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-[#e8eef6]/60 text-sm">加载中...</p>
+          </div>
+        </div>
+      )}
+
+      {/* Error overlay */}
+      {error && (
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#2a2e38] to-[#323847] z-20">
+          <div className="text-center max-w-md px-6">
+            <p className="text-red-400 text-sm mb-4">{error}</p>
+            <button
+              onClick={() => navigate('/chapters')}
+              className="px-6 py-2 rounded-lg bg-[#e8eef6]/10 border border-[#e8eef6]/20 hover:bg-[#e8eef6]/20 transition-all text-[#e8eef6] text-sm"
+            >
+              返回选曲
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Pause overlay */}
+      {paused && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-20 backdrop-blur-sm">
+          <div className="text-center space-y-6">
+            <h2 className="text-3xl font-bold tracking-widest" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+              PAUSED
+            </h2>
+            <div className="space-y-3">
+              <button
+                onClick={handleResume}
+                className="block w-48 mx-auto py-3 rounded-lg bg-white/10 border border-white/20 hover:bg-white/20 transition-all text-white font-medium"
+              >
+                <Pause size={18} className="inline mr-2" />
+                继续
+              </button>
+              <button
+                onClick={handleRetry}
+                className="block w-48 mx-auto py-3 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-white/70"
+              >
+                <RotateCcw size={18} className="inline mr-2" />
+                重试
+              </button>
+              <button
+                onClick={handleQuit}
+                className="block w-48 mx-auto py-3 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-white/70"
+              >
+                <Home size={18} className="inline mr-2" />
+                返回选曲
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
