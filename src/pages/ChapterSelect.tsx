@@ -6,22 +6,22 @@ import { useGameStore } from '@/store/gameStore';
 
 // 歌曲封面映射
 const SONG_THUMBS: Record<string, string> = {
-  'neon-pulse': '/images/song-neon-pulse.jpg',
-  'spring-breeze': '/images/song-spring-breeze.jpg',
-  'hana-gasumi': '/images/song-hana-gasumi.jpg',
-  'yuki-no-hana': '/images/song-yuki-no-hana.jpg',
-  'celestial-dance': '/images/song-celestial-dance.jpg',
-  'moonrise': '/images/song-moonrise.jpg',
-  'stardust': '/images/song-stardust.jpg',
-  'galaxy-express': '/images/song-galaxy-express.jpg',
-  'digital-storm': '/images/song-digital-storm.jpg',
-  'phoenix': '/images/song-phoenix.jpg',
-  'flame-dance': '/images/song-flame-dance.jpg',
-  'thunder-roar': '/images/song-thunder-roar.jpg',
-  'eden': '/images/song-eden.jpg',
-  'rebirth': '/images/song-rebirth.jpg',
-  'eternal-song': '/images/song-eternal-song.jpg',
-  'dawn': '/images/song-dawn.jpg',
+  'neon-pulse': '/images/song-neon-pulse.png',
+  'spring-breeze': '/images/song-spring-breeze.png',
+  'hana-gasumi': '/images/song-hana-gasumi.png',
+  'yuki-no-hana': '/images/song-yuki-no-hana.png',
+  'celestial-dance': '/images/song-celestial-dance.png',
+  'moonrise': '/images/song-moonrise.png',
+  'stardust': '/images/song-stardust.png',
+  'galaxy-express': '/images/song-galaxy-express.png',
+  'digital-storm': '/images/song-digital-storm.png',
+  'phoenix': '/images/song-phoenix.png',
+  'flame-dance': '/images/song-flame-dance.png',
+  'thunder-roar': '/images/song-thunder-roar.png',
+  'eden': '/images/song-eden.png',
+  'rebirth': '/images/song-rebirth.png',
+  'eternal-song': '/images/song-eternal-song.png',
+  'dawn': '/images/song-dawn.png',
 };
 
 export default function ChapterSelect() {
@@ -61,11 +61,11 @@ export default function ChapterSelect() {
   }, [bestScores, isChapterUnlocked, getChapterCompletion]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#2a2e38] to-[#323847] text-[#e8eef6] overflow-hidden relative select-none">
+    <div className="min-h-screen bg-gradient-to-br from-[#3a3f4a] to-[#424850] text-[#f0f4fa] overflow-hidden relative select-none">
       {/* 背景 */}
       <div className="absolute inset-0">
         <div className="absolute inset-0" style={{
-          background: 'linear-gradient(180deg, #343d4a 0%, #2a2e38 50%, #343d4a 100%)',
+          background: 'linear-gradient(180deg, #454e5c 0%, #3a3f4a 50%, #454e5c 100%)',
         }} />
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {Array.from({ length: 15 }).map((_, i) => (
@@ -93,21 +93,21 @@ export default function ChapterSelect() {
       <div className="relative z-10 pt-5 pb-3 px-6 flex items-center gap-4">
         <button
           onClick={() => navigate('/')}
-          className="p-2 rounded-xl transition-all duration-300 hover:scale-105 active:scale-95"
+          className="flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-300 hover:scale-105 active:scale-95"
           style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}
         >
-          <ArrowLeft size={18} style={{ color: 'rgba(255,255,255,0.6)' }} />
+          <ArrowLeft size={20} style={{ color: 'rgba(255,255,255,0.8)' }} />
         </button>
         <div className="flex items-center gap-2">
-          <BookOpen size={16} style={{ color: 'rgba(255,255,255,0.5)' }} />
-          <h1 className="text-base font-bold tracking-wider" style={{ color: 'rgba(255,255,255,0.7)' }}>
+          <BookOpen size={16} style={{ color: 'rgba(255,255,255,0.7)' }} />
+          <h1 className="text-base font-bold tracking-wider" style={{ color: 'rgba(255,255,255,0.9)' }}>
             章节选择
           </h1>
         </div>
       </div>
 
       {/* 章节列表 */}
-      <div className="relative z-10 px-4 pb-8 space-y-4" style={{ maxHeight: 'calc(100vh - 60px)', overflowY: 'auto' }}>
+      <div className="relative z-10 px-4 pb-8 space-y-5" style={{ maxHeight: 'calc(100vh - 60px)', overflowY: 'auto' }}>
         {chapterData.map(({ chapter, unlocked, completion, completedSongs, songStats }, idx) => {
           const isExpanded = expandedChapter === chapter.id;
 
@@ -138,23 +138,23 @@ export default function ChapterSelect() {
                   className="absolute inset-0 w-full h-full object-cover"
                   style={{
                     filter: unlocked
-                      ? (isExpanded ? 'brightness(0.5) saturate(1.2)' : 'brightness(0.4) saturate(1)')
-                      : 'brightness(0.15) grayscale(0.8)',
+                      ? (isExpanded ? 'brightness(0.65) saturate(1.2)' : 'brightness(0.55) saturate(1)')
+                      : 'brightness(0.25) grayscale(0.8)',
                   }}
                 />
                 {/* 渐变覆盖 */}
                 <div className="absolute inset-0" style={{
                   background: unlocked
-                    ? `linear-gradient(180deg, ${chapter.themeColor}15 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.75) 100%)`
-                    : 'linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.8) 100%)',
+                    ? `linear-gradient(180deg, ${chapter.themeColor}20 0%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0.6) 100%)`
+                    : 'linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%)',
                 }} />
 
                 {/* 锁定遮罩 */}
                 {!unlocked && (
                   <div className="absolute inset-0 flex items-center justify-center z-20">
                     <div className="text-center">
-                      <Lock size={28} style={{ color: 'rgba(255,255,255,0.15)' }} className="mx-auto mb-2" />
-                      <p className="text-sm" style={{ color: 'rgba(255,255,255,0.2)' }}>
+                      <Lock size={28} style={{ color: 'rgba(255,255,255,0.4)' }} className="mx-auto mb-2" />
+                      <p className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>
                         完成前置章节解锁
                       </p>
                     </div>
@@ -166,11 +166,10 @@ export default function ChapterSelect() {
                   <div>
                     <div className="flex items-center gap-2 mb-2">
                       <span
-                        className="text-xs px-2 py-0.5 rounded-full font-bold tracking-widest"
+                        className="text-xs px-2.5 py-1 rounded-full font-bold tracking-widest"
                         style={{
-                          background: unlocked ? `${chapter.themeColor}20` : 'rgba(255,255,255,0.03)',
-                          border: `1px solid ${unlocked ? chapter.themeColor + '30' : 'rgba(255,255,255,0.05)'}`,
-                          color: unlocked ? `${chapter.themeColor}cc` : 'rgba(255,255,255,0.15)',
+                          background: unlocked ? chapter.themeColor : 'rgba(255,255,255,0.06)',
+                          color: unlocked ? '#fff' : 'rgba(255,255,255,0.4)',
                         }}
                       >
                         CHAPTER {idx + 1}
@@ -179,9 +178,9 @@ export default function ChapterSelect() {
                         <span
                           className="text-xs px-2 py-0.5 rounded-full font-bold"
                           style={{
-                            background: `${chapter.themeColor}25`,
-                            border: `1px solid ${chapter.themeColor}40`,
-                            color: `${chapter.themeColor}dd`,
+                            background: `${chapter.themeColor}30`,
+                            border: `1px solid ${chapter.themeColor}50`,
+                            color: '#fff',
                           }}
                         >
                           COMPLETE
@@ -191,21 +190,21 @@ export default function ChapterSelect() {
                     <h2
                       className="text-2xl font-black tracking-wider mb-1"
                       style={{
-                        color: unlocked ? '#fff' : 'rgba(255,255,255,0.2)',
+                        color: unlocked ? '#fff' : 'rgba(255,255,255,0.5)',
                         textShadow: unlocked ? `0 0 20px ${chapter.themeColor}20` : 'none',
                       }}
                     >
                       {chapter.name}
                     </h2>
                     <p
-                      className="text-sm tracking-widest font-medium mb-3"
-                      style={{ color: unlocked ? `${chapter.themeColor}80` : 'rgba(255,255,255,0.1)' }}
+                      className="text-sm tracking-widest font-bold mb-3"
+                      style={{ color: unlocked ? chapter.themeColor : 'rgba(255,255,255,0.4)' }}
                     >
                       {chapter.subtitle}
                     </p>
                     <p
                       className="text-sm leading-relaxed max-w-sm"
-                      style={{ color: unlocked ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.08)' }}
+                      style={{ color: unlocked ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.4)' }}
                     >
                       {chapter.description}
                     </p>
@@ -213,14 +212,14 @@ export default function ChapterSelect() {
 
                   <div className="mt-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs tracking-wider" style={{ color: unlocked ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.08)' }}>
+                      <span className="text-xs tracking-wider font-medium" style={{ color: unlocked ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.35)' }}>
                         {completedSongs}/{chapter.songs.length} 首曲目
                       </span>
-                      <span className="text-xs font-bold" style={{ color: unlocked ? chapter.themeColor + '80' : 'rgba(255,255,255,0.08)' }}>
+                      <span className="text-xs font-bold" style={{ color: unlocked ? chapter.themeColor : 'rgba(255,255,255,0.35)' }}>
                         {Math.round(completion * 100)}%
                       </span>
                     </div>
-                    <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.05)' }}>
+                    <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.1)' }}>
                       <div
                         className="h-full rounded-full transition-all duration-1000"
                         style={{
@@ -240,7 +239,7 @@ export default function ChapterSelect() {
                     <ChevronRight
                       size={16}
                       style={{
-                        color: `${chapter.themeColor}60`,
+                        color: `${chapter.themeColor}aa`,
                         transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
                         transition: 'transform 0.3s ease',
                       }}
@@ -250,7 +249,7 @@ export default function ChapterSelect() {
               </button>
 
               {isExpanded && unlocked && (
-                <div className="mt-2 space-y-2 animate-slideUp">
+                <div className="mt-3 space-y-3 animate-slideUp">
                   <div
                     className="px-4 py-3 rounded-xl"
                     style={{
@@ -258,7 +257,7 @@ export default function ChapterSelect() {
                       border: `1px solid ${chapter.themeColor}10`,
                     }}
                   >
-                    <p className="text-sm italic leading-relaxed" style={{ color: `${chapter.themeColor}70` }}>
+                    <p className="text-sm italic leading-relaxed font-medium" style={{ color: `${chapter.themeColor}cc` }}>
                       "{chapter.prologue}"
                     </p>
                   </div>
@@ -267,10 +266,11 @@ export default function ChapterSelect() {
                     <button
                       key={song.id}
                       onClick={() => navigate(`/select/${chapter.id}`)}
-                      className="w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
+                      className="w-full flex items-center gap-4 px-4 py-4 rounded-xl transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
                       style={{
-                        background: 'rgba(255,255,255,0.04)',
-                        border: `1px solid ${hasPlayed ? song.coverColor + '20' : 'rgba(255,255,255,0.06)'}`,
+                        background: 'rgba(255,255,255,0.07)',
+                        border: `1px solid ${hasPlayed ? song.coverColor + '20' : 'rgba(255,255,255,0.08)'}`,
+                        minHeight: '64px',
                       }}
                     >
                       <div
@@ -278,17 +278,17 @@ export default function ChapterSelect() {
                         style={{ border: `1px solid ${song.coverColor}20` }}
                       >
                         <img
-                          src={SONG_THUMBS[song.id] || `/images/song-${song.id}.jpg`}
+                          src={SONG_THUMBS[song.id] || `/images/song-${song.id}.png`}
                           alt={song.name}
                           className="w-full h-full object-cover"
-                          style={{ filter: 'brightness(0.75) saturate(0.9)' }}
+                          style={{ filter: 'brightness(0.9) saturate(0.9)' }}
                         />
                       </div>
                       <div className="flex-1 text-left min-w-0">
-                        <h4 className="text-base font-bold truncate" style={{ color: hasPlayed ? '#fff' : 'rgba(255,255,255,0.5)' }}>
+                        <h4 className="text-base font-bold truncate" style={{ color: hasPlayed ? '#fff' : 'rgba(255,255,255,0.7)' }}>
                           {song.name}
                         </h4>
-                        <p className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                        <p className="text-xs font-medium" style={{ color: 'rgba(255,255,255,0.7)' }}>
                           {song.artist} · BPM {song.bpm}
                         </p>
                       </div>
@@ -297,16 +297,16 @@ export default function ChapterSelect() {
                           <div className="text-sm font-bold" style={{ color: song.coverColor }}>
                             {best.grade}
                           </div>
-                          <div className="text-xs" style={{ color: 'rgba(255,255,255,0.25)' }}>
+                          <div className="text-xs font-medium" style={{ color: 'rgba(255,255,255,0.8)' }}>
                             {best.score.toLocaleString()}
                           </div>
                         </div>
                       )}
                       {!hasPlayed && (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full" style={{
-                          background: 'rgba(255,255,255,0.03)',
-                          color: 'rgba(255,255,255,0.15)',
-                          border: '1px solid rgba(255,255,255,0.04)',
+                        <span className="text-[11px] px-2 py-0.5 rounded-full font-bold" style={{
+                          background: 'rgba(255,255,255,0.12)',
+                          color: 'rgba(255,255,255,0.6)',
+                          border: '1px solid rgba(255,255,255,0.08)',
                         }}>
                           NEW
                         </span>
@@ -316,12 +316,13 @@ export default function ChapterSelect() {
 
                   <button
                     onClick={() => navigate(`/select/${chapter.id}`)}
-                    className="w-full py-3.5 rounded-xl font-bold text-base tracking-wider transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
+                    className="w-full py-4 mt-3 rounded-xl font-bold text-base tracking-wider transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
                     style={{
                       background: `linear-gradient(135deg, ${chapter.themeColor}18, ${chapter.themeColor}08)`,
                       border: `1.5px solid ${chapter.themeColor}25`,
                       color: `${chapter.themeColor}cc`,
                       boxShadow: `0 0 20px ${chapter.themeColor}08`,
+                      minHeight: '48px',
                     }}
                   >
                     进入 {chapter.name}

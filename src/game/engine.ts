@@ -46,6 +46,9 @@ export class GameEngine {
 
   // Track active touches/keys for hold/drag/flick detection
   private activeInputs: Map<number, { x: number; y: number; startX: number; startY: number; time: number }> = new Map();
+  private narrativeEvents: import('@/game/types').NarrativeEvent[] = [];
+  private lastBeatTime: number = 0;
+  private beatPulseIntensity: number = 0;
 
   constructor(canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext('2d')!;
@@ -73,7 +76,10 @@ export class GameEngine {
   async loadChart(chartData: ChartData) {
     this.chartData = chartData;
     this.judgeLines = chartData.judgeLines.map(ld => new JudgeLine(ld));
-    this.totalNotes = this.judgeLines.reduce((sum, jl) => sum + jl.state.notes.length, 0);
+    // Only count notes on main (non-auxiliary) judge lines for scoring
+    this.totalNotes = this.judgeLines
+      .filter(jl => !jl.state.isAuxiliary)
+      .reduce((sum, jl) => sum + jl.state.notes.length, 0);
     // Calculate last note time for game end detection
     this.lastNoteTime = this.judgeLines.reduce((max, jl) => {
       const lineMax = jl.state.notes.reduce((m, n) => {
@@ -85,10 +91,18 @@ export class GameEngine {
       return Math.max(max, lineMax);
     }, 0);
     this.reset();
+    this.loadNarrativeEvents();
   }
 
   async loadAudioFromBuffer(buffer: AudioBuffer, offset: number = 0) {
     await this.audio.loadFromBuffer(buffer, offset);
+  }
+
+  /** Load narrative events from chart data */
+  private loadNarrativeEvents() {
+    if (this.chartData?.events) {
+      this.narrativeEvents = [...this.chartData.events].sort((a, b) => a.time - b.time);
+    }
   }
 
   private reset() {
@@ -151,6 +165,41 @@ export class GameEngine {
   onPause(cb: () => void) { this.onPauseCallback = cb; }
   onScore(cb: (score: number, combo: number) => void) { this.onScoreUpdate = cb; }
 
+  /** Toggle auxiliary grid visibility */
+  setGridVisible(visible: boolean) {
+    this.renderer.setGridVisible(visible);
+  }
+
+  /** Get current grid visibility */
+  isGridVisible(): boolean {
+    return this.renderer.isGridVisible();
+  }
+
+  /** Set grid spacing in pixels */
+  setGridSpacing(spacing: number) {
+    this.renderer.setGridSpacing(spacing);
+  }
+
+  /** Get current grid spacing */
+  getGridSpacing(): number {
+    return this.renderer.getGridSpacing();
+  }
+
+  /** Toggle auxiliary guide lines (note positioning lines) */
+  setGuideLinesVisible(visible: boolean) {
+    this.renderer.setGuideLinesVisible(visible);
+  }
+
+  /** Get guide lines visibility */
+  isGuideLinesVisible(): boolean {
+    return this.renderer.isGuideLinesVisible();
+  }
+
+  /** Set background cover image for blurred background effect */
+  setBackgroundImage(url: string) {
+    this.renderer.setBackgroundImage(url);
+  }
+
   /** Set chord progression data so hit sounds harmonize with BGM */
   setChordData(bpm: number, progressions: number[][][]) {
     this.songBpm = bpm;
@@ -176,11 +225,23 @@ export class GameEngine {
       jl.update(time);
     }
 
+    // Apply parent line coordinate system transforms
+    this.applyParentTransforms();
+
     // Update current chord for harmonized hit sounds
     this.updateCurrentChord(time);
 
-    // Check for misses and handle hold/drag/drag tail logic
+    // Process narrative events
+    this.processNarrativeEvents(time);
+
+    // Beat-synced pulse for main judge lines
+    this.updateBeatPulse(time);
+
+    // Check for misses and handle hold/drag/drag tail logic (main lines only)
     for (const jl of this.judgeLines) {
+      // Skip auxiliary lines — their notes don't participate in scoring
+      if (jl.state.isAuxiliary) continue;
+
       for (const note of jl.state.notes) {
         switch (note.data.type) {
           case 'tap':
@@ -259,14 +320,17 @@ export class GameEngine {
       this.score,
       this.combo,
       progress,
-      dt
+      dt,
+      this.beatPulseIntensity
     );
   }
 
   // Maximum distance (in pixels) from note center for a hit to be valid
-  private static readonly MAX_HIT_DISTANCE = 500;
+  // Reduced to prevent overlapping click areas between adjacent notes
+  private static readonly MAX_HIT_DISTANCE = 120;
   // Maximum distance along judge line axis (normalized) for position match
-  private static readonly MAX_POSITION_OFFSET = 1.0;
+  // Ensures notes at different positions don't steal each other's clicks
+  private static readonly MAX_POSITION_OFFSET = 0.35;
 
   private handleInput(event: InputEvent) {
     if (event.type === 'down' && event.id === 27) {
@@ -332,8 +396,8 @@ export class GameEngine {
     for (const jl of this.judgeLines) {
       const line = jl.state;
 
-      // Skip invisible lines
-      if (line.currentAlpha < 0.1) continue;
+      // Skip invisible lines and auxiliary lines (no scoring)
+      if (line.currentAlpha < 0.1 || line.isAuxiliary) continue;
 
       const cx = line.currentX * w;
       const cy = line.currentY * h;
@@ -349,6 +413,8 @@ export class GameEngine {
       for (const note of line.notes) {
         // Skip already scored notes
         if (note.judgeResult !== undefined) continue;
+        // Flick notes are not judged on 'down' — they require a slide gesture
+        if (note.data.type === 'flick') continue;
 
         const timeDiff = Math.abs(note.data.time - time);
         // Use generous time window for hit detection (judgment system handles precision)
@@ -360,10 +426,14 @@ export class GameEngine {
 
         const alongDist = Math.abs(alongLine - noteAlongLine);
         const perpDist = Math.abs(perpToLine - notePerpToLine);
-        const totalDist = Math.hypot(alongDist, perpDist);
 
-        // Very generous distance check — just need to be in the ballpark
-        if (totalDist > GameEngine.MAX_HIT_DISTANCE) continue;
+        // Use judge zone height if configured, otherwise use flat MAX_HIT_DISTANCE
+        const effectiveHitHeight = line.judgeZone?.zoneHeight ?? GameEngine.MAX_HIT_DISTANCE;
+
+        // Check perpendicular distance against zone height, along distance against line bounds
+        if (perpDist > effectiveHitHeight / 2) continue;
+
+        const totalDist = Math.hypot(alongDist, perpDist);
 
         const normalizedAlongDist = alongDist / (lineLen / 2);
         if (normalizedAlongDist > GameEngine.MAX_POSITION_OFFSET) continue;
@@ -420,14 +490,9 @@ export class GameEngine {
       }
 
       case 'flick': {
-        if (!note.judged) {
-          const result = judgeByType('flick', timeDiff);
-          if (result) {
-            note.judged = true;
-            note.flickTriggered = true;
-            this.addJudgment(result, note, jl.state, time);
-          }
-        }
+        // Flick notes are NOT judged on 'down' — they require a slide gesture.
+        // Judgment happens in checkFlickTrigger when a slide is detected.
+        // If a player just taps without sliding, the note will auto-miss.
         break;
       }
 
@@ -449,8 +514,16 @@ export class GameEngine {
     const w = this.renderer['width'];
     const h = this.renderer['height'];
 
+    // Determine the horizontal direction of the slide gesture
+    const slideDx = input.x - input.startX;
+    const slideDirection = slideDx >= 0 ? 1 : -1;
+    const slideDist = Math.abs(slideDx);
+
     for (const jl of this.judgeLines) {
       const line = jl.state;
+      // Skip auxiliary lines — they don't participate in scoring
+      if (line.isAuxiliary) continue;
+
       const cx = line.currentX * w;
       const cy = line.currentY * h;
       const rot = (line.currentRotation * Math.PI) / 180;
@@ -462,6 +535,13 @@ export class GameEngine {
 
         const timeDiff = Math.abs(note.data.time - time);
         if (timeDiff > FLICK_DRAG_TIME_WINDOW) continue;
+
+        // Check if the slide direction matches the note's required direction
+        const requiredDir = note.data.direction ?? 1;
+        if (slideDirection !== requiredDir) continue;
+
+        // Require minimum horizontal slide distance
+        if (slideDist < FLICK_SLIDE_THRESHOLD * 0.5) continue;
 
         // Check if EITHER the start position OR current position is near this note
         const noteAlongLine = note.data.positionX * (lineLen / 2);
@@ -479,7 +559,7 @@ export class GameEngine {
 
         if (bestDist > GameEngine.MAX_HIT_DISTANCE) continue;
 
-        // Flick detected! Any slide = Perfect
+        // Flick detected! Slide gesture with correct direction = Perfect
         if (!note.flickTriggered) {
           note.flickTriggered = true;
           note.judged = true;
@@ -596,8 +676,11 @@ export class GameEngine {
     if (this.phase === 'ended') return;
     this.stop();
 
-    // Auto-miss all remaining unjudged notes so counts match totalNotes
+    // Auto-miss all remaining unjudged notes on main lines so counts match totalNotes
     for (const jl of this.judgeLines) {
+      // Skip auxiliary lines
+      if (jl.state.isAuxiliary) continue;
+
       for (const note of jl.state.notes) {
         if (note.judgeResult !== undefined) continue; // Already scored, skip
         // Count this note as a miss
@@ -639,6 +722,81 @@ export class GameEngine {
     this.onEndCallback?.(result);
   }
 
+  private processNarrativeEvents(time: number) {
+    for (const event of this.narrativeEvents) {
+      if (event.time > time) break;
+      if ((event as any)._processed) continue;
+      (event as any)._processed = true;
+
+      switch (event.type) {
+        case 'split':
+          // Split the first main judge line
+          for (const jl of this.judgeLines) {
+            if (!jl.state.isAuxiliary && jl.state.splitConfig) {
+              jl.state.isSplit = true;
+            }
+          }
+          break;
+        case 'merge':
+          for (const jl of this.judgeLines) {
+            jl.state.isSplit = false;
+          }
+          break;
+        case 'flash':
+          this.renderer.addJudgeDisplay({ result: 'perfect', time, x: this.renderer['width'] / 2, y: this.renderer['height'] / 2 });
+          break;
+        case 'shake': {
+          const intensity = event.intensity ?? 5;
+          // Apply a brief visual offset via screen flash
+          this.beatPulseIntensity = intensity;
+          break;
+        }
+        case 'beatPulse': {
+          this.beatPulseIntensity = event.intensity ?? 1;
+          break;
+        }
+        case 'hide':
+          for (const jl of this.judgeLines) {
+            if (!jl.state.isAuxiliary) {
+              jl.state.currentAlpha = 0;
+            }
+          }
+          break;
+        case 'show':
+          for (const jl of this.judgeLines) {
+            if (!jl.state.isAuxiliary) {
+              jl.state.currentAlpha = 1;
+            }
+          }
+          break;
+      }
+    }
+
+    // Decay beat pulse
+    if (this.beatPulseIntensity > 0) {
+      this.beatPulseIntensity *= 0.92;
+      if (this.beatPulseIntensity < 0.01) this.beatPulseIntensity = 0;
+    }
+  }
+
+  private updateBeatPulse(time: number) {
+    if (this.songBpm <= 0) return;
+    const beatInterval = 60000 / this.songBpm;
+    const beatPhase = (time % beatInterval) / beatInterval;
+
+    // Detect beat onset (when phase wraps around)
+    if (beatPhase < 0.1 && time - this.lastBeatTime > beatInterval * 0.5) {
+      this.lastBeatTime = time;
+      // Trigger subtle pulse on main judge lines
+      for (const jl of this.judgeLines) {
+        if (!jl.state.isAuxiliary) {
+          // The pulse is handled in the renderer via time-based animation
+          // Here we just track the beat for event timing
+        }
+      }
+    }
+  }
+
   private updateCurrentChord(time: number) {
     if (this.songChordProgressions.length === 0) return;
     const beatDur = 60 / this.songBpm;
@@ -649,6 +807,53 @@ export class GameEngine {
     const chordIndex = barIndex % this.songChordProgressions[progIndex].length;
     const chord = this.songChordProgressions[progIndex][chordIndex];
     this.audio.setCurrentKey(chord);
+  }
+
+  /** Get current beat pulse intensity for renderer */
+  getBeatPulseIntensity(): number {
+    return this.beatPulseIntensity;
+  }
+
+  /**
+   * Apply parent line coordinate system transforms.
+   * In Phigros, a child line's anchor position is defined in its parent's coordinate system.
+   * The parent's X-axis is the line itself, Y-axis is the direction the anchor faces.
+   */
+  private applyParentTransforms() {
+    const w = this.renderer['width'];
+    const h = this.renderer['height'];
+
+    for (const jl of this.judgeLines) {
+      const state = jl.state;
+      if (state.father < 0 || state.isAuxiliary) continue;
+
+      // Find parent line
+      const parent = this.judgeLines.find(p => p.state.id === state.father);
+      if (!parent) continue;
+
+      const parentState = parent.state;
+      const parentCx = parentState.currentX * w;
+      const parentCy = parentState.currentY * h;
+      const parentRot = (parentState.currentRotation * Math.PI) / 180;
+
+      // Child's (x, y) is in parent's coordinate system
+      // Transform child position from parent's local coords to screen coords
+      const childLocalX = state.currentX * w;
+      const childLocalY = state.currentY * h;
+
+      // Rotate child position by parent's rotation
+      const screenX = parentCx + Math.cos(parentRot) * childLocalX - Math.sin(parentRot) * childLocalY;
+      const screenY = parentCy + Math.sin(parentRot) * childLocalX + Math.cos(parentRot) * childLocalY;
+
+      // Update child position to screen coordinates (normalized)
+      state.currentX = screenX / w;
+      state.currentY = screenY / h;
+
+      // If rotateWithFather is true, add parent's rotation to child's rotation
+      if (state.rotateWithFather) {
+        state.currentRotation += parentState.currentRotation;
+      }
+    }
   }
 
   destroy() {

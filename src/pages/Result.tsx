@@ -6,38 +6,38 @@ import { CHAPTERS, ALL_SONGS } from '@/data/songs';
 import { useEffect, useState, useRef, useMemo } from 'react';
 
 const SONG_COVERS: Record<string, string> = {
-  'neon-pulse': '/images/song-neon-pulse.jpg',
-  'spring-breeze': '/images/song-spring-breeze.jpg',
-  'hana-gasumi': '/images/song-hana-gasumi.jpg',
-  'yuki-no-hana': '/images/song-yuki-no-hana.jpg',
-  'celestial-dance': '/images/song-celestial-dance.jpg',
-  'moonrise': '/images/song-moonrise.jpg',
-  'stardust': '/images/song-stardust.jpg',
-  'galaxy-express': '/images/song-galaxy-express.jpg',
-  'digital-storm': '/images/song-digital-storm.jpg',
-  'phoenix': '/images/song-phoenix.jpg',
-  'flame-dance': '/images/song-flame-dance.jpg',
-  'thunder-roar': '/images/song-thunder-roar.jpg',
-  'eden': '/images/song-eden.jpg',
-  'rebirth': '/images/song-rebirth.jpg',
-  'eternal-song': '/images/song-eternal-song.jpg',
-  'dawn': '/images/song-dawn.jpg',
+  'neon-pulse': '/images/song-neon-pulse.png',
+  'spring-breeze': '/images/song-spring-breeze.png',
+  'hana-gasumi': '/images/song-hana-gasumi.png',
+  'yuki-no-hana': '/images/song-yuki-no-hana.png',
+  'celestial-dance': '/images/song-celestial-dance.png',
+  'moonrise': '/images/song-moonrise.png',
+  'stardust': '/images/song-stardust.png',
+  'galaxy-express': '/images/song-galaxy-express.png',
+  'digital-storm': '/images/song-digital-storm.png',
+  'phoenix': '/images/song-phoenix.png',
+  'flame-dance': '/images/song-flame-dance.png',
+  'thunder-roar': '/images/song-thunder-roar.png',
+  'eden': '/images/song-eden.png',
+  'rebirth': '/images/song-rebirth.png',
+  'eternal-song': '/images/song-eternal-song.png',
+  'dawn': '/images/song-dawn.png',
 };
 
 const JUDGE_COLORS: Record<string, string> = {
-  perfect: '#ff6b9d',
-  good: '#7c5cbf',
-  miss: '#e74c3c',
+  perfect: '#00e5ff',
+  good: '#a855f7',
+  miss: '#ef4444',
 };
 
 const GRADE_COLORS: Record<string, string> = {
   'Φ': '#ff6b9d',
-  'V': '#ffd740',
-  'S': '#ff9800',
-  'A': '#69f0ae',
-  'B': '#42a5f5',
+  'V': '#fbbf24',
+  'S': '#f97316',
+  'A': '#22c55e',
+  'B': '#3b82f6',
   'C': '#a855f7',
-  'F': '#e74c3c',
+  'F': '#ef4444',
 };
 
 export default function Result() {
@@ -106,8 +106,8 @@ export default function Result() {
 
   if (!result) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#2a2e38] to-[#323847] text-[#e8eef6] flex items-center justify-center">
-        <p className="text-[#e8eef6]/60 text-lg">无成绩数据</p>
+      <div className="min-h-screen bg-gradient-to-br from-[#3a3f4a] to-[#424850] text-[#f0f4fa] flex items-center justify-center">
+        <p className="text-[#f0f4fa]/80 text-lg font-medium">无成绩数据</p>
       </div>
     );
   }
@@ -117,14 +117,14 @@ export default function Result() {
   const gradeColor = GRADE_COLORS[result.grade] || themeColor;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#2a2e38] to-[#323847] text-[#e8eef6] relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-[#3a3f4a] to-[#424850] text-[#f0f4fa] relative overflow-hidden">
       {/* Full-screen background image */}
       <div className="absolute inset-0">
         {/* Fallback gradient */}
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(135deg, ${themeColor}12, ${accentColor}08, #2a2e38)`,
+            background: `linear-gradient(135deg, ${themeColor}12, ${accentColor}08, #3a3f4a)`,
           }}
         />
         {/* Chapter cover as full background */}
@@ -133,7 +133,7 @@ export default function Result() {
             src={coverImage}
             alt=""
             className="absolute inset-0 w-full h-full object-cover"
-            style={{ filter: 'brightness(0.25) saturate(0.7) blur(6px)', transform: 'scale(1.1)' }}
+            style={{ filter: 'brightness(0.35) saturate(0.7) blur(6px)', transform: 'scale(1.1)' }}
           />
         )}
         {/* Dark overlay with theme color tint */}
@@ -141,7 +141,7 @@ export default function Result() {
           className="absolute inset-0"
           style={{
             background: `
-              linear-gradient(180deg, rgba(42,46,56,0.5) 0%, rgba(42,46,56,0.8) 60%, rgba(42,46,56,0.9) 100%),
+              linear-gradient(180deg, rgba(58,63,74,0.4) 0%, rgba(58,63,74,0.7) 60%, rgba(58,63,74,0.85) 100%),
               radial-gradient(ellipse at 50% 30%, ${themeColor}12 0%, transparent 50%)
             `,
           }}
@@ -200,7 +200,7 @@ export default function Result() {
               <h2 className="text-2xl font-black" style={{ color: '#fff' }}>
                 {song.name}
               </h2>
-              <p className="text-sm text-white/40 mt-0.5">{song.artist} · {result.difficulty}</p>
+              <p className="text-sm text-white/70 mt-0.5 font-medium">{song.artist} · {result.difficulty}</p>
             </div>
           </div>
         )}
@@ -323,7 +323,7 @@ export default function Result() {
                           }}
                         />
                       </div>
-                      <span className="w-12 text-right text-lg font-bold text-white/60">{count}</span>
+                      <span className="w-12 text-right text-lg font-bold text-white/80">{count}</span>
                     </div>
                   );
                 })}
@@ -333,7 +333,7 @@ export default function Result() {
               <div className="flex justify-between items-center pt-5 mt-5 border-t border-white/[0.08]">
                 <div className="flex items-center gap-2.5">
                   <Trophy size={18} style={{ color: themeColor + '90' }} />
-                  <span className="text-white/50 text-sm font-bold tracking-wider">MAX COMBO</span>
+                  <span className="text-white/75 text-sm font-bold tracking-wider">MAX COMBO</span>
                 </div>
                 <span
                   className="text-4xl font-black"
@@ -351,17 +351,18 @@ export default function Result() {
 
         {/* Actions */}
         <div
-          className={`flex gap-5 mt-8 transition-all duration-500 ${
+          className={`flex gap-6 mt-10 transition-all duration-500 ${
             showActions ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
         >
           <button
             onClick={() => navigate('/chapters')}
-            className="flex items-center gap-2.5 px-8 py-3.5 rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 text-base"
+            className="flex items-center gap-2.5 px-8 py-4 rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 text-base"
             style={{
               background: 'rgba(255,255,255,0.04)',
               border: `1px solid rgba(255,255,255,0.08)`,
-              color: 'rgba(255,255,255,0.45)',
+              color: 'rgba(255,255,255,0.7)',
+              minHeight: '48px',
             }}
           >
             <Home size={18} />
@@ -369,12 +370,13 @@ export default function Result() {
           </button>
           <button
             onClick={() => navigate(`/play/${songId}/${difficulty}`)}
-            className="flex items-center gap-2.5 px-8 py-3.5 rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 font-bold text-base"
+            className="flex items-center gap-2.5 px-8 py-4 rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 font-bold text-base"
             style={{
               background: `linear-gradient(135deg, ${themeColor}30, ${themeColor}12)`,
               border: `1.5px solid ${themeColor}45`,
               color: themeColor,
               boxShadow: `0 0 25px ${themeColor}18`,
+              minHeight: '48px',
             }}
           >
             <RotateCcw size={18} />

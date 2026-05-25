@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Phigros raw resources (too large for git)
+public/Phigros_Resource-main/
+public/Phigros_Resource-main.zip
+generate_images.ps1

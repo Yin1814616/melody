@@ -1,4 +1,4 @@
-import { SongInfo, ChapterInfo, ChartData, Difficulty } from '@/game/types';
+import { SongInfo, ChapterInfo, ChartData, Difficulty, NarrativeEvent } from '@/game/types';
 import { generateKeyframes, generateSecondLineKeyframes, generateThirdLineKeyframes } from './keyframes';
 
 export const CHAPTERS: ChapterInfo[] = [
@@ -7,8 +7,8 @@ export const CHAPTERS: ChapterInfo[] = [
     name: '樱之序曲',
     subtitle: 'Sakura Prelude',
     themeColor: '#ff6b9d',
-    accentColor: '#c44569',
-    coverImage: '/images/chapter-sakura.jpg',
+    accentColor: '#e84577',
+    coverImage: '/images/chapter-sakura.png',
     description: '春日初绽，花瓣纷飞。在樱花树下，一段关于相遇与离别的旋律悄然响起……',
     prologue: '当第一片樱花落在你的肩头，世界开始有了色彩。那些被遗忘的旋律，正等待你重新唤醒。',
     epilogue: '樱花终会凋零，但音乐永存。你已学会了聆听，而更广阔的世界正在前方等待……',
@@ -30,7 +30,7 @@ export const CHAPTERS: ChapterInfo[] = [
         name: '春风',
         artist: 'Miku',
         bpm: 140,
-        coverColor: '#ff8fab',
+        coverColor: '#f472b6',
         difficulties: [
           { difficulty: 'EZ', level: 2 },
           { difficulty: 'HD', level: 5 },
@@ -42,7 +42,7 @@ export const CHAPTERS: ChapterInfo[] = [
         name: '花霞',
         artist: 'Sakura',
         bpm: 132,
-        coverColor: '#f9a8d4',
+        coverColor: '#ec4899',
         difficulties: [
           { difficulty: 'EZ', level: 3 },
           { difficulty: 'HD', level: 6 },
@@ -54,7 +54,7 @@ export const CHAPTERS: ChapterInfo[] = [
         name: '雪之华',
         artist: 'Yuki',
         bpm: 110,
-        coverColor: '#e879a0',
+        coverColor: '#db2777',
         difficulties: [
           { difficulty: 'EZ', level: 2 },
           { difficulty: 'HD', level: 5, unlockCondition: { songId: 'neon-pulse', difficulty: 'HD', minGrade: 'B' } },
@@ -67,9 +67,9 @@ export const CHAPTERS: ChapterInfo[] = [
     id: 'starlight-dream',
     name: '星海幻梦',
     subtitle: 'Starlight Dream',
-    themeColor: '#7c5cbf',
-    accentColor: '#5b3a8c',
-    coverImage: '/images/chapter-starlight.jpg',
+    themeColor: '#8b5cf6',
+    accentColor: '#6d28d9',
+    coverImage: '/images/chapter-starlight.png',
     description: '穿越樱花的尽头，星辰在远方闪烁。银河的深处，藏着一段关于梦想与迷失的乐章……',
     prologue: '仰望星空，每一颗星都是一个未完成的梦。当你伸出手，旋律便从指尖流淌而出。',
     epilogue: '星光不会消逝，正如你心中的旋律。银河列车的下一站，是更炽热的远方……',
@@ -132,9 +132,9 @@ export const CHAPTERS: ChapterInfo[] = [
     id: 'blaze-sonata',
     name: '烈焰奏鸣',
     subtitle: 'Blaze Sonata',
-    themeColor: '#e74c3c',
-    accentColor: '#c0392b',
-    coverImage: '/images/chapter-blaze.jpg',
+    themeColor: '#ef4444',
+    accentColor: '#dc2626',
+    coverImage: '/images/chapter-blaze.png',
     description: '星海尽头，烈焰升腾。在燃烧的世界里，唯有最炽热的灵魂才能奏响涅槃之曲……',
     prologue: '火焰不是毁灭，而是重生。当烈焰吞噬一切，真正的旋律才刚刚开始。',
     epilogue: '灰烬之中，凤凰展翅。你已穿越烈火，而永恒的乐章正在终点等待……',
@@ -197,9 +197,9 @@ export const CHAPTERS: ChapterInfo[] = [
     id: 'eternal-finale',
     name: '永恒终章',
     subtitle: 'Eternal Finale',
-    themeColor: '#2ecc71',
-    accentColor: '#27ae60',
-    coverImage: '/images/chapter-eternal.jpg',
+    themeColor: '#22c55e',
+    accentColor: '#16a34a',
+    coverImage: '/images/chapter-eternal.png',
     description: '穿越烈焰与星辰，一切终将回归永恒。在黎明到来之前，奏响最后的乐章……',
     prologue: '所有的旅途都指向同一个终点。但永恒，不是结束——是新的开始。',
     epilogue: '黎明已至。你已走完这段旅程，但旋律永不停歇。感谢你的演奏。',
@@ -235,7 +235,7 @@ export const CHAPTERS: ChapterInfo[] = [
         name: '永恒之歌',
         artist: 'Aria',
         bpm: 145,
-        coverColor: '#34d399',
+        coverColor: '#22d3ee',
         difficulties: [
           { difficulty: 'EZ', level: 3 },
           { difficulty: 'HD', level: 7 },
@@ -248,7 +248,7 @@ export const CHAPTERS: ChapterInfo[] = [
         name: '黎明',
         artist: 'Aurora',
         bpm: 170,
-        coverColor: '#6ee7b7',
+        coverColor: '#2dd4bf',
         difficulties: [
           { difficulty: 'EZ', level: 4 },
           { difficulty: 'HD', level: 8, unlockCondition: { songId: 'eden', difficulty: 'HD', minGrade: 'B' } },
@@ -266,101 +266,135 @@ function generateNotes(bpm: number, difficulty: Difficulty, duration: number) {
   const beatInterval = 60000 / bpm;
   const notes: any[] = [];
   const end = duration - 4000;
-  let t = 4000; // start after 4s lead-in
 
-  const densities: Record<Difficulty, number> = { EZ: 0.3, HD: 0.5, IN: 0.7, AT: 0.85 };
+  // Rhythm-synced note generation: all notes land on beat subdivisions
+  // Density is kept LOW to ensure playability — notes must feel connected to the music
+  const densities: Record<Difficulty, number> = { EZ: 0.18, HD: 0.25, IN: 0.38, AT: 0.5 };
   const density = densities[difficulty];
   const positions = [-0.6, -0.3, 0, 0.3, 0.6];
+
+  // Minimum time gap between notes at the same positionX (prevents overlap)
+  const minGap: Record<Difficulty, number> = {
+    EZ: beatInterval * 2,      // at least 2 beats apart at same position
+    HD: beatInterval * 1,      // at least 1 beat apart
+    IN: beatInterval * 0.5,    // at least half-beat apart
+    AT: beatInterval * 0.5,    // at least half-beat apart
+  };
+
+  // Track last note time per position to enforce spacing
+  const lastNoteTimeAtPos: Map<string, number> = new Map();
+
+  // Walk through the song beat-by-beat
+  const subdivisions: Record<Difficulty, number> = {
+    EZ: 1,   // quarter notes only
+    HD: 1,   // quarter notes — keep it manageable
+    IN: 2,   // eighth notes
+    AT: 2,   // eighth notes
+  };
+  const sub = subdivisions[difficulty];
+  const stepInterval = beatInterval / sub;
+
+  let t = 4000; // start after 4s lead-in
 
   while (t < end) {
     if (Math.random() < density) {
       const pos = positions[Math.floor(Math.random() * positions.length)];
+      const posKey = `${pos}`;
+      const lastTime = lastNoteTimeAtPos.get(posKey) ?? -Infinity;
+
+      // Enforce minimum gap at same position
+      if (t - lastTime < minGap[difficulty]) {
+        t += stepInterval;
+        continue;
+      }
+
       const typeRoll = Math.random();
 
+      // Three note types: tap (white), hold (green), flick (purple)
       if (difficulty === 'EZ') {
-        if (typeRoll < 0.5) {
+        if (typeRoll < 0.55) {
           notes.push({ type: 'tap', time: Math.round(t), positionX: pos });
-        } else if (typeRoll < 0.75) {
-          notes.push({ type: 'hold', time: Math.round(t), holdTime: beatInterval, positionX: pos });
-        } else if (typeRoll < 0.9) {
-          notes.push({ type: 'drag', time: Math.round(t), holdTime: beatInterval * 0.6, positionX: pos });
+        } else if (typeRoll < 0.85) {
+          notes.push({ type: 'hold', time: Math.round(t), holdTime: beatInterval * 0.8, positionX: pos });
         } else {
           notes.push({ type: 'flick', time: Math.round(t), positionX: pos, direction: Math.random() > 0.5 ? 1 : -1 });
         }
       } else if (difficulty === 'HD') {
-        if (typeRoll < 0.45) {
+        if (typeRoll < 0.50) {
           notes.push({ type: 'tap', time: Math.round(t), positionX: pos });
-        } else if (typeRoll < 0.65) {
+        } else if (typeRoll < 0.80) {
           notes.push({ type: 'hold', time: Math.round(t), holdTime: beatInterval, positionX: pos });
-        } else if (typeRoll < 0.85) {
-          notes.push({ type: 'drag', time: Math.round(t), holdTime: beatInterval * 0.8, positionX: pos });
         } else {
           notes.push({ type: 'flick', time: Math.round(t), positionX: pos, direction: Math.random() > 0.5 ? 1 : -1 });
         }
       } else if (difficulty === 'IN') {
-        if (typeRoll < 0.3) {
+        if (typeRoll < 0.40) {
           notes.push({ type: 'tap', time: Math.round(t), positionX: pos });
-        } else if (typeRoll < 0.5) {
-          notes.push({ type: 'hold', time: Math.round(t), holdTime: beatInterval * (1 + Math.random()), positionX: pos });
-        } else if (typeRoll < 0.7) {
-          notes.push({ type: 'drag', time: Math.round(t), holdTime: beatInterval * (0.5 + Math.random()), positionX: pos });
-        } else if (typeRoll < 0.85) {
+        } else if (typeRoll < 0.70) {
+          notes.push({ type: 'hold', time: Math.round(t), holdTime: beatInterval * (0.8 + Math.random() * 0.5), positionX: pos });
+        } else if (typeRoll < 0.90) {
           notes.push({ type: 'flick', time: Math.round(t), positionX: pos, direction: Math.random() > 0.5 ? 1 : -1 });
         } else {
           notes.push({ type: 'tap', time: Math.round(t), positionX: pos });
         }
       } else { // AT
-        if (typeRoll < 0.2) {
+        if (typeRoll < 0.30) {
           notes.push({ type: 'tap', time: Math.round(t), positionX: pos });
-        } else if (typeRoll < 0.4) {
-          notes.push({ type: 'hold', time: Math.round(t), holdTime: beatInterval * (1 + Math.random() * 2), positionX: pos });
-        } else if (typeRoll < 0.6) {
-          notes.push({ type: 'drag', time: Math.round(t), holdTime: beatInterval * (0.5 + Math.random()), positionX: pos });
-        } else if (typeRoll < 0.8) {
+        } else if (typeRoll < 0.60) {
+          notes.push({ type: 'hold', time: Math.round(t), holdTime: beatInterval * (0.8 + Math.random()), positionX: pos });
+        } else if (typeRoll < 0.85) {
           notes.push({ type: 'flick', time: Math.round(t), positionX: pos, direction: Math.random() > 0.5 ? 1 : -1 });
         } else {
           notes.push({ type: 'tap', time: Math.round(t), positionX: pos });
         }
       }
 
-      // Add simultaneous notes for multi-touch
-      if (difficulty !== 'EZ' && Math.random() < (difficulty === 'HD' ? 0.4 : difficulty === 'IN' ? 0.6 : 0.75)) {
-        const otherPositions = positions.filter(p => Math.abs(p - pos) >= 0.25);
+      lastNoteTimeAtPos.set(posKey, t);
+
+      // Add simultaneous notes for multi-touch (with position gap enforcement)
+      // Keep simultaneous note rate LOW to avoid overwhelming the player
+      if (difficulty !== 'EZ' && Math.random() < (difficulty === 'HD' ? 0.15 : difficulty === 'IN' ? 0.3 : 0.4)) {
+        const otherPositions = positions.filter(p => Math.abs(p - pos) >= 0.3);
         const pos2 = otherPositions[Math.floor(Math.random() * otherPositions.length)];
         if (pos2 !== undefined) {
-          const type2Roll = Math.random();
-          const type2 = type2Roll < 0.6 ? 'tap' : type2Roll < 0.8 ? 'drag' : 'flick';
-          const note2: any = { type: type2, time: Math.round(t), positionX: pos2 };
-          if (type2 === 'drag') note2.holdTime = beatInterval * 0.6;
-          if (type2 === 'flick') note2.direction = Math.random() > 0.5 ? 1 : -1;
-          notes.push(note2);
+          const pos2Key = `${pos2}`;
+          const lastTime2 = lastNoteTimeAtPos.get(pos2Key) ?? -Infinity;
+          if (t - lastTime2 >= minGap[difficulty]) {
+            const type2Roll = Math.random();
+            const type2 = type2Roll < 0.65 ? 'tap' : 'flick';
+            const note2: any = { type: type2, time: Math.round(t), positionX: pos2 };
+            if (type2 === 'flick') note2.direction = Math.random() > 0.5 ? 1 : -1;
+            notes.push(note2);
+            lastNoteTimeAtPos.set(pos2Key, t);
+          }
         }
       }
 
-      // AT: sometimes add a 3rd simultaneous note
-      if (difficulty === 'AT' && Math.random() < 0.3) {
+      // AT: sometimes add a 3rd simultaneous note (very rare)
+      if (difficulty === 'AT' && Math.random() < 0.1) {
         const usedPositions = [pos];
-        const availPositions = positions.filter(p => !usedPositions.some(u => Math.abs(p - u) < 0.25));
+        const availPositions = positions.filter(p => !usedPositions.some(u => Math.abs(p - u) < 0.3));
         if (availPositions.length > 0) {
           const pos3 = availPositions[Math.floor(Math.random() * availPositions.length)];
-          notes.push({ type: 'tap', time: Math.round(t), positionX: pos3 });
+          const pos3Key = `${pos3}`;
+          const lastTime3 = lastNoteTimeAtPos.get(pos3Key) ?? -Infinity;
+          if (t - lastTime3 >= minGap[difficulty]) {
+            notes.push({ type: 'tap', time: Math.round(t), positionX: pos3 });
+            lastNoteTimeAtPos.set(pos3Key, t);
+          }
         }
       }
     }
 
-    // Vary timing based on difficulty
-    const subdivisions: Record<Difficulty, number[]> = {
-      EZ: [1, 1, 1, 2],
-      HD: [1, 1, 2, 2],
-      IN: [1, 2, 2, 4],
-      AT: [2, 2, 4, 4],
-    };
-    const sub = subdivisions[difficulty];
-    const div = sub[Math.floor(Math.random() * sub.length)];
-    t += beatInterval / div;
+    // Always advance by exact beat subdivision (rhythm-synced)
+    t += stepInterval;
   }
 
-  return notes.sort((a, b) => a.time - b.time);
+  return notes.sort((a, b) => a.time - b.time).map(n => ({
+    ...n,
+    // Phigros-style: most notes above the line, some below for visual variety
+    above: n.above ?? (Math.random() < 0.85 ? true : false),
+  }));
 }
 
 export function getChartForSong(songId: string, difficulty: string): ChartData | null {
@@ -379,18 +413,42 @@ export function getChartForSong(songId: string, difficulty: string): ChartData |
       id: 0,
       keyframes,
       notes, // Use all generated notes
+      // Phigros-style cover mask: hide notes on the far side of the line
+      isCover: true,
+      zOrder: 10,
+      name: 'Main',
+      bpmfactor: 1,
+      // Split line configuration — main line can split into auxiliary lines
+      splitConfig: (difficulty === 'EZ' || difficulty === 'HD' || difficulty === 'IN' || difficulty === 'AT') ? {
+        count: difficulty === 'AT' ? 4 : difficulty === 'IN' ? 3 : 2,
+        angleSpread: difficulty === 'AT' ? 10 : difficulty === 'IN' ? 9 : 8,
+        distance: 0.15,
+        brightnessReduction: 0.4,
+        flickerHz: 0.5,
+      } : undefined,
+      // Judgment zone configuration
+      judgeZone: {
+        zoneHeight: difficulty === 'EZ' ? 150 : difficulty === 'HD' ? 120 : difficulty === 'IN' ? 90 : 70,
+        showZone: true,
+      },
     },
   ];
 
-  // Second judge line: decorative, appears/disappears, has some notes
-  if (difficulty === 'HD' || difficulty === 'IN' || difficulty === 'AT') {
+  // Second judge line: auxiliary/decorative, no scoring notes
+  // All difficulties get an auxiliary line for visual richness
+  {
     const decorKeyframes = generateSecondLineKeyframes(song.bpm, diffInfo.difficulty, duration);
-    // Give it a subset of notes (fewer than main line)
-    const notes2 = generateNotes(song.bpm, diffInfo.difficulty, duration).filter((_, i) => i % 3 === 0);
     judgeLines.push({
       id: 1,
       keyframes: decorKeyframes,
-      notes: notes2,
+      notes: [], // No notes — auxiliary lines don't participate in scoring
+      isAuxiliary: true,
+      isCover: false,
+      zOrder: 5,
+      name: 'Aux-1',
+      father: -1,
+      rotateWithFather: false,
+      bpmfactor: 1,
     });
   }
 
@@ -401,8 +459,18 @@ export function getChartForSong(songId: string, difficulty: string): ChartData |
       id: 2,
       keyframes: thirdKeyframes,
       notes: [], // No notes — purely decorative
+      isAuxiliary: true,
+      isCover: false,
+      zOrder: 3,
+      name: 'Aux-2',
+      father: -1,
+      rotateWithFather: false,
+      bpmfactor: 1,
     });
   }
+
+  // Generate narrative events synchronized to the beat
+  const events = generateNarrativeEvents(song.bpm, diffInfo.difficulty, duration);
 
   return {
     meta: {
@@ -414,11 +482,139 @@ export function getChartForSong(songId: string, difficulty: string): ChartData |
       chartAuthor: 'melody  ',
     },
     judgeLines,
+    events,
   };
 }
 
 // Chord progressions per song (MIDI note numbers)
 // Used by hit sound system to harmonize with BGM
+
+/**
+ * Generate narrative events synchronized to the beat.
+ * These drive visual effects like line splitting, beat pulses, and dramatic moments.
+ */
+function generateNarrativeEvents(bpm: number, difficulty: Difficulty, duration: number): NarrativeEvent[] {
+  const events: NarrativeEvent[] = [];
+  const beatInterval = 60000 / bpm;
+  const bar = beatInterval * 4;
+  const end = duration - 4000;
+
+  // Beat pulse events — every beat for the entire song
+  for (let t = 4000; t < end; t += beatInterval) {
+    events.push({
+      time: Math.round(t),
+      type: 'beatPulse',
+      intensity: 0.3,
+    });
+  }
+
+  // Stronger beat pulse every 4 beats (measure)
+  for (let t = 4000; t < end; t += bar) {
+    events.push({
+      time: Math.round(t),
+      type: 'beatPulse',
+      intensity: 0.8,
+    });
+  }
+
+  // EZ: gentle split at climax — even easy mode gets a taste of the split effect
+  if (difficulty === 'EZ') {
+    // Split at the midpoint — brief and gentle
+    const splitTime = duration * 0.5;
+    events.push({ time: Math.round(splitTime), type: 'split', duration: bar * 3 });
+    events.push({ time: Math.round(splitTime + bar * 3), type: 'merge' });
+    events.push({ time: Math.round(splitTime), type: 'flash', intensity: 0.4, duration: 300 });
+  }
+
+  // HD: split at multiple moments — building drama
+  if (difficulty === 'HD') {
+    // Split 1: early buildup
+    events.push({ time: Math.round(bar * 6), type: 'split', duration: bar * 3 });
+    events.push({ time: Math.round(bar * 6 + bar * 3), type: 'merge' });
+
+    // Split 2: midpoint climax
+    const splitTime2 = duration * 0.45;
+    events.push({ time: Math.round(splitTime2), type: 'split', duration: bar * 4 });
+    events.push({ time: Math.round(splitTime2 + bar * 4), type: 'merge' });
+    events.push({ time: Math.round(splitTime2), type: 'flash', intensity: 0.6, duration: 400 });
+
+    // Split 3: late resurgence
+    const splitTime3 = duration * 0.72;
+    events.push({ time: Math.round(splitTime3), type: 'split', duration: bar * 3 });
+    events.push({ time: Math.round(splitTime3 + bar * 3), type: 'merge' });
+  }
+
+  // IN: frequent splits synchronized with 360° spins
+  if (difficulty === 'IN') {
+    // Split 1: early buildup
+    events.push({ time: Math.round(bar * 4), type: 'split', duration: bar * 3 });
+    events.push({ time: Math.round(bar * 4 + bar * 3), type: 'merge' });
+
+    // Split 2: during first 360° spin
+    events.push({ time: Math.round(bar * 8), type: 'split', duration: bar * 4 });
+    events.push({ time: Math.round(bar * 8 + bar * 4), type: 'merge' });
+
+    // Split 3: mid-section transition
+    events.push({ time: Math.round(bar * 13), type: 'split', duration: bar * 3 });
+    events.push({ time: Math.round(bar * 13 + bar * 3), type: 'merge' });
+
+    // Split 4: around the reverse spin
+    events.push({ time: Math.round(bar * 16), type: 'split', duration: bar * 5 });
+    events.push({ time: Math.round(bar * 16 + bar * 5), type: 'merge' });
+
+    // Split 5: late climax
+    const splitTime5 = duration * 0.75;
+    events.push({ time: Math.round(splitTime5), type: 'split', duration: bar * 4 });
+    events.push({ time: Math.round(splitTime5 + bar * 4), type: 'merge' });
+
+    // Flash at midpoint
+    events.push({ time: Math.round(duration * 0.5), type: 'flash', intensity: 1.0, duration: 500 });
+  }
+
+  // AT: maximum splits — full Phigros experience with dramatic moments
+  if (difficulty === 'AT') {
+    // Split 1: early entrance
+    events.push({ time: Math.round(bar * 3), type: 'split', duration: bar * 2 });
+    events.push({ time: Math.round(bar * 3 + bar * 2), type: 'merge' });
+
+    // Split 2: during first 360° spin + position change
+    events.push({ time: Math.round(bar * 6), type: 'split', duration: bar * 3 });
+    events.push({ time: Math.round(bar * 6 + bar * 3), type: 'merge' });
+
+    // Split 3: mid-first-section
+    events.push({ time: Math.round(bar * 10), type: 'split', duration: bar * 3 });
+    events.push({ time: Math.round(bar * 10 + bar * 3), type: 'merge' });
+
+    // Split 4: dramatic drop section
+    events.push({ time: Math.round(bar * 13), type: 'split', duration: bar * 4 });
+    events.push({ time: Math.round(bar * 13 + bar * 4), type: 'merge' });
+
+    // Split 5: reverse spin section
+    events.push({ time: Math.round(bar * 16), type: 'split', duration: bar * 4 });
+    events.push({ time: Math.round(bar * 16 + bar * 4), type: 'merge' });
+
+    // Split 6: bounce section
+    events.push({ time: Math.round(bar * 20), type: 'split', duration: bar * 3 });
+    events.push({ time: Math.round(bar * 20 + bar * 3), type: 'merge' });
+
+    // Split 7: late climax — the grand finale
+    const splitTime7 = duration * 0.78;
+    events.push({ time: Math.round(splitTime7), type: 'split', duration: bar * 4 });
+    events.push({ time: Math.round(splitTime7 + bar * 4), type: 'merge' });
+
+    // Flash at midpoint
+    events.push({ time: Math.round(duration * 0.5), type: 'flash', intensity: 1.0, duration: 600 });
+
+    // Hide/show — dramatic disappearance during spin
+    events.push({ time: Math.round(bar * 23), type: 'hide', duration: bar * 1.5 });
+    events.push({ time: Math.round(bar * 23 + bar * 1.5), type: 'show' });
+
+    // Shake at intense ending
+    events.push({ time: Math.round(duration * 0.85), type: 'shake', intensity: 4, duration: bar * 2 });
+  }
+
+  return events.sort((a, b) => a.time - b.time);
+}
 export const CHORD_PROGRESSIONS: Record<string, number[][][]> = {
   'neon-pulse': [
     [[60, 63, 67], [56, 60, 63], [63, 67, 70], [58, 62, 65]],

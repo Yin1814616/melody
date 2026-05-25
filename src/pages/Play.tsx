@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Pause, RotateCcw, Home } from 'lucide-react';
+import { Pause, RotateCcw, Home, Crosshair } from 'lucide-react';
 import { GameEngine } from '@/game/engine';
-import { getChartForSong, generateAudioBuffer, CHORD_PROGRESSIONS } from '@/data/songs';
+import { getChartForSong, generateAudioBuffer, CHORD_PROGRESSIONS, ALL_SONGS, CHAPTERS } from '@/data/songs';
 import { parseChart } from '@/game/chartParser';
 import { useGameStore } from '@/store/gameStore';
 import { PlayResult, ChartData } from '@/game/types';
@@ -17,6 +17,7 @@ export default function Play() {
   const [paused, setPaused] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [guideLinesVisible, setGuideLinesVisible] = useState(true);
 
   const handleEnd = useCallback((result: PlayResult) => {
     result.songId = songId ?? '';
@@ -52,6 +53,16 @@ export default function Play() {
         }
 
         await engine.loadChart(chart);
+
+        // Set background cover image from song/chapter data
+        const song = ALL_SONGS.find(s => s.id === songId);
+        if (song) {
+          // Find the chapter this song belongs to
+          const chapter = CHAPTERS.find(ch => ch.songs.some(s => s.id === songId));
+          if (chapter?.coverImage) {
+            engine.setBackgroundImage(chapter.coverImage);
+          }
+        }
 
         // Set chord data for harmonized hit sounds
         const effectiveSongId = songId === 'custom' ? 'neon-pulse' : songId;
@@ -123,6 +134,17 @@ export default function Play() {
     };
   }, [songId, difficulty, navigate, handleEnd, updateScore]);
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'f' || e.key === 'F') {
+        toggleGuideLines();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [guideLinesVisible]);
+
   const handleResume = () => {
     engineRef.current?.resume();
     setPaused(false);
@@ -138,32 +160,58 @@ export default function Play() {
     navigate('/chapters');
   };
 
+  const toggleGuideLines = () => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    const next = !guideLinesVisible;
+    setGuideLinesVisible(next);
+    engine.setGuideLinesVisible(next);
+  };
+
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-[#2a2e38] to-[#323847] overflow-hidden">
+    <div className="fixed inset-0 bg-gradient-to-br from-[#3a3f4a] to-[#424850] overflow-hidden">
       <canvas
         ref={canvasRef}
         className="w-full h-full"
         style={{ touchAction: 'none' }}
       />
 
+      {/* Guide line toggle — bottom-left corner */}
+      {!loading && !error && !paused && (
+        <div className="absolute bottom-5 left-5 z-10">
+          <button
+            onClick={toggleGuideLines}
+            className="flex items-center justify-center w-11 h-11 rounded-lg transition-all duration-200 hover:scale-110 active:scale-95"
+            style={{
+              background: guideLinesVisible ? 'rgba(105, 240, 174, 0.15)' : 'rgba(255, 255, 255, 0.08)',
+              border: `1px solid ${guideLinesVisible ? 'rgba(105, 240, 174, 0.3)' : 'rgba(255, 255, 255, 0.12)'}`,
+              color: guideLinesVisible ? 'rgba(105, 240, 174, 0.9)' : 'rgba(255, 255, 255, 0.75)',
+            }}
+            title="辅助定位线 (F)"
+          >
+            <Crosshair size={18} />
+          </button>
+        </div>
+      )}
+
       {/* Loading overlay */}
       {loading && !error && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#2a2e38] to-[#323847] z-20">
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#3a3f4a] to-[#424850] z-20">
           <div className="text-center">
-            <div className="w-12 h-12 border-2 border-[#e8eef6]/20 border-t-[#e8eef6] rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-[#e8eef6]/60 text-sm">加载中...</p>
+            <div className="w-12 h-12 border-2 border-[#f0f4fa]/20 border-t-[#f0f4fa] rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-[#f0f4fa]/80 text-sm font-medium">加载中...</p>
           </div>
         </div>
       )}
 
       {/* Error overlay */}
       {error && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#2a2e38] to-[#323847] z-20">
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#3a3f4a] to-[#424850] z-20">
           <div className="text-center max-w-md px-6">
             <p className="text-red-400 text-sm mb-4">{error}</p>
             <button
               onClick={() => navigate('/chapters')}
-              className="px-6 py-2 rounded-lg bg-[#e8eef6]/10 border border-[#e8eef6]/20 hover:bg-[#e8eef6]/20 transition-all text-[#e8eef6] text-sm"
+              className="px-6 py-2 rounded-lg bg-[#f0f4fa]/10 border border-[#f0f4fa]/20 hover:bg-[#f0f4fa]/20 transition-all text-[#f0f4fa] text-sm"
             >
               返回选曲
             </button>
@@ -175,27 +223,27 @@ export default function Play() {
       {paused && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-20 backdrop-blur-sm">
           <div className="text-center space-y-6">
-            <h2 className="text-3xl font-bold tracking-widest" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+            <h2 className="text-3xl font-bold tracking-widest" style={{ fontFamily: 'Exo, sans-serif' }}>
               PAUSED
             </h2>
-            <div className="space-y-3">
+            <div className="space-y-4">
               <button
                 onClick={handleResume}
-                className="block w-48 mx-auto py-3 rounded-lg bg-white/10 border border-white/20 hover:bg-white/20 transition-all text-white font-medium"
+                className="block w-52 mx-auto py-4 rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 transition-all text-white font-medium"
               >
                 <Pause size={18} className="inline mr-2" />
                 继续
               </button>
               <button
                 onClick={handleRetry}
-                className="block w-48 mx-auto py-3 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-white/70"
+                className="block w-52 mx-auto py-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-white/70"
               >
                 <RotateCcw size={18} className="inline mr-2" />
                 重试
               </button>
               <button
                 onClick={handleQuit}
-                className="block w-48 mx-auto py-3 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-white/70"
+                className="block w-52 mx-auto py-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-white/70"
               >
                 <Home size={18} className="inline mr-2" />
                 返回选曲

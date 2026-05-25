@@ -6,37 +6,37 @@ import { SongInfo, Difficulty } from '@/game/types';
 import { useGameStore } from '@/store/gameStore';
 
 const DIFF_COLORS: Record<string, string> = {
-  EZ: '#4ade80',
-  HD: '#60a5fa',
-  IN: '#c084fc',
-  AT: '#f87171',
+  EZ: '#22c55e',   // SCI Green — high saturation, WCAG AA compliant on dark bg
+  HD: '#3b82f6',   // SCI Blue — vivid blue, WCAG AA compliant
+  IN: '#a855f7',   // SCI Purple — rich violet, WCAG AA compliant
+  AT: '#ef4444',   // SCI Red — intense red, WCAG AA compliant
 };
 
 const SONG_COVERS: Record<string, string> = {
-  'neon-pulse': '/images/song-neon-pulse.jpg',
-  'spring-breeze': '/images/song-spring-breeze.jpg',
-  'hana-gasumi': '/images/song-hana-gasumi.jpg',
-  'yuki-no-hana': '/images/song-yuki-no-hana.jpg',
-  'celestial-dance': '/images/song-celestial-dance.jpg',
-  'moonrise': '/images/song-moonrise.jpg',
-  'stardust': '/images/song-stardust.jpg',
-  'galaxy-express': '/images/song-galaxy-express.jpg',
-  'digital-storm': '/images/song-digital-storm.jpg',
-  'phoenix': '/images/song-phoenix.jpg',
-  'flame-dance': '/images/song-flame-dance.jpg',
-  'thunder-roar': '/images/song-thunder-roar.jpg',
-  'eden': '/images/song-eden.jpg',
-  'rebirth': '/images/song-rebirth.jpg',
-  'eternal-song': '/images/song-eternal-song.jpg',
-  'dawn': '/images/song-dawn.jpg',
+  'neon-pulse': '/images/song-neon-pulse.png',
+  'spring-breeze': '/images/song-spring-breeze.png',
+  'hana-gasumi': '/images/song-hana-gasumi.png',
+  'yuki-no-hana': '/images/song-yuki-no-hana.png',
+  'celestial-dance': '/images/song-celestial-dance.png',
+  'moonrise': '/images/song-moonrise.png',
+  'stardust': '/images/song-stardust.png',
+  'galaxy-express': '/images/song-galaxy-express.png',
+  'digital-storm': '/images/song-digital-storm.png',
+  'phoenix': '/images/song-phoenix.png',
+  'flame-dance': '/images/song-flame-dance.png',
+  'thunder-roar': '/images/song-thunder-roar.png',
+  'eden': '/images/song-eden.png',
+  'rebirth': '/images/song-rebirth.png',
+  'eternal-song': '/images/song-eternal-song.png',
+  'dawn': '/images/song-dawn.png',
 };
 
 // 章节对应的动漫角色图
 const CHAPTER_CHARACTERS: Record<string, string> = {
-  'sakura-prelude': '/images/home-character.jpg',
-  'starlight-dream': '/images/home-character.jpg',
-  'blaze-sonata': '/images/home-character.jpg',
-  'eternal-finale': '/images/home-character.jpg',
+  'sakura-prelude': '/images/char-sakura.png',
+  'starlight-dream': '/images/char-starlight.png',
+  'blaze-sonata': '/images/char-blaze.png',
+  'eternal-finale': '/images/char-eternal.png',
 };
 
 export default function Select() {
@@ -80,7 +80,7 @@ export default function Select() {
   if (showPrologue) {
     return (
       <div
-        className="min-h-screen bg-gradient-to-br from-[#2a2e38] to-[#323847] text-[#e8eef6] flex items-center justify-center relative select-none overflow-hidden"
+        className="min-h-screen bg-gradient-to-br from-[#3a3f4a] to-[#424850] text-[#f0f4fa] flex items-center justify-center relative select-none overflow-hidden"
         onClick={() => setShowPrologue(false)}
       >
         <div className="absolute inset-0">
@@ -88,7 +88,7 @@ export default function Select() {
             src={chapter.coverImage}
             alt=""
             className="absolute inset-0 w-full h-full object-cover"
-            style={{ filter: 'brightness(0.45) saturate(0.7) blur(8px)', transform: 'scale(1.15)' }}
+            style={{ filter: 'brightness(0.55) saturate(0.7) blur(8px)', transform: 'scale(1.15)' }}
           />
           <div className="absolute inset-0" style={{
             background: `radial-gradient(ellipse at 30% 50%, ${themeColor}15 0%, rgba(42,46,56,0.5) 60%)`,
@@ -101,7 +101,7 @@ export default function Select() {
             src={characterImg}
             alt=""
             className="h-[90vh] object-cover object-bottom"
-            style={{ filter: 'brightness(0.8) saturate(1.2)', maskImage: 'linear-gradient(to left, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.2) 50%, transparent 80%)' }}
+            style={{ filter: 'brightness(0.9) saturate(1.2)', maskImage: 'linear-gradient(to left, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.2) 50%, transparent 80%)' }}
           />
         </div>
 
@@ -110,9 +110,9 @@ export default function Select() {
             <span
               className="text-sm px-4 py-1.5 rounded-full font-bold tracking-[0.3em]"
               style={{
-                background: `${themeColor}18`,
-                border: `1.5px solid ${themeColor}30`,
-                color: `${themeColor}90`,
+                background: `${themeColor}25`,
+                border: `1.5px solid ${themeColor}50`,
+                color: `${themeColor}dd`,
               }}
             >
               CHAPTER {CHAPTERS.indexOf(chapter) + 1}
@@ -124,15 +124,15 @@ export default function Select() {
           >
             {chapter.name}
           </h2>
-          <p className="text-lg tracking-[0.3em] mb-10" style={{ color: `${themeColor}70` }}>
+          <p className="text-lg tracking-[0.3em] mb-10 font-bold" style={{ color: `${themeColor}bb` }}>
             {chapter.subtitle}
           </p>
-          <Quote size={24} style={{ color: `${themeColor}35` }} className="mb-5" />
-          <p className="text-lg leading-relaxed italic" style={{ color: 'rgba(255,255,255,0.55)' }}>
+          <Quote size={24} style={{ color: `${themeColor}80` }} className="mb-5" />
+          <p className="text-lg leading-relaxed italic font-medium" style={{ color: 'rgba(255,255,255,0.8)' }}>
             {chapter.prologue}
           </p>
           <div className="mt-12">
-            <span className="text-sm tracking-[0.4em] animate-pulse" style={{ color: 'rgba(255,255,255,0.25)' }}>
+            <span className="text-sm tracking-[0.4em] animate-pulse font-medium" style={{ color: 'rgba(255,255,255,0.6)' }}>
               TAP TO CONTINUE
             </span>
           </div>
@@ -142,7 +142,7 @@ export default function Select() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#2a2e38] to-[#323847] text-[#e8eef6] overflow-hidden relative select-none">
+    <div className="min-h-screen bg-gradient-to-br from-[#3a3f4a] to-[#424850] text-[#f0f4fa] overflow-hidden relative select-none">
       {/* 背景 */}
       <div className="absolute inset-0">
         <div
@@ -151,7 +151,7 @@ export default function Select() {
             background: `
               radial-gradient(ellipse at 30% 20%, ${themeColor}12 0%, transparent 50%),
               radial-gradient(ellipse at 70% 70%, ${chapter.accentColor}08 0%, transparent 40%),
-              linear-gradient(180deg, #343d4a 0%, #2a2e38 100%)
+              linear-gradient(180deg, #454e5c 0%, #3a3f4a 100%)
             `,
           }}
         />
@@ -159,7 +159,7 @@ export default function Select() {
           src={chapter.coverImage}
           alt=""
           className="absolute inset-0 w-full h-full object-cover"
-          style={{ filter: 'brightness(0.5) saturate(0.6) blur(20px)', transform: 'scale(1.2)' }}
+          style={{ filter: 'brightness(0.6) saturate(0.6) blur(20px)', transform: 'scale(1.2)' }}
         />
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {Array.from({ length: 25 }).map((_, i) => (
@@ -188,10 +188,10 @@ export default function Select() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/chapters')}
-            className="p-2.5 rounded-xl transition-all duration-300 hover:scale-105 active:scale-95"
+            className="flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-300 hover:scale-105 active:scale-95"
             style={{ background: `${themeColor}10`, border: `1.5px solid ${themeColor}18` }}
           >
-            <ArrowLeft size={18} style={{ color: `${themeColor}90` }} />
+            <ArrowLeft size={20} style={{ color: `${themeColor}cc` }} />
           </button>
           <div>
             <h1
@@ -200,7 +200,7 @@ export default function Select() {
             >
               {chapter.name}
             </h1>
-            <p className="text-sm tracking-widest" style={{ color: `${themeColor}60` }}>
+            <p className="text-sm tracking-widest font-medium" style={{ color: `${themeColor}aa` }}>
               {chapter.subtitle} · {chapter.songs.length}首
             </p>
           </div>
@@ -220,13 +220,13 @@ export default function Select() {
         {/* 歌曲列表 */}
         <div className="mb-4">
           <div className="flex items-center gap-2 mb-3">
-            <Music size={16} style={{ color: themeColor + '70' }} />
-            <span className="text-base font-medium tracking-wider" style={{ color: themeColor + '70' }}>
+            <Music size={16} style={{ color: themeColor + 'bb' }} />
+            <span className="text-base font-bold tracking-wider" style={{ color: themeColor + 'bb' }}>
               选择曲目
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 mb-4">
+          <div className="grid grid-cols-2 gap-4 mb-4">
             {chapter.songs.map((song, idx) => {
               const isActive = idx === selectedSongIndex;
               const hasPlayed = song.difficulties.some(d => {
@@ -249,7 +249,7 @@ export default function Select() {
                     src={SONG_COVERS[song.id]}
                     alt={song.name}
                     className="absolute inset-0 w-full h-full object-cover"
-                    style={{ filter: isActive ? 'brightness(0.55) saturate(1.2)' : 'brightness(0.35)' }}
+                    style={{ filter: isActive ? 'brightness(0.65) saturate(1.2)' : 'brightness(0.45)' }}
                   />
                   <div className="absolute inset-0" style={{
                     background: `linear-gradient(180deg, ${song.coverColor}08 0%, rgba(0,0,0,0.65) 100%)`,
@@ -273,7 +273,7 @@ export default function Select() {
                       <h3 className="text-base font-bold leading-tight mb-0.5" style={{ color: isActive ? '#fff' : 'rgba(255,255,255,0.65)' }}>
                         {song.name}
                       </h3>
-                      <p className="text-xs" style={{ color: isActive ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.4)' }}>
+                      <p className="text-xs font-medium" style={{ color: isActive ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.65)' }}>
                         {song.artist}
                       </p>
                       <div className="flex gap-1 mt-1.5">
@@ -283,10 +283,10 @@ export default function Select() {
                           return (
                             <span
                               key={d.difficulty}
-                              className="text-xs px-1.5 py-0.5 rounded font-bold"
+                              className="text-xs px-2 py-0.5 rounded font-bold"
                               style={{
-                                background: unlocked ? `${color}15` : 'rgba(255,255,255,0.02)',
-                                color: unlocked ? `${color}99` : 'rgba(255,255,255,0.1)',
+                                background: unlocked ? color : 'rgba(255,255,255,0.06)',
+                                color: unlocked ? '#fff' : 'rgba(255,255,255,0.4)',
                               }}
                             >
                               {d.difficulty} {d.level}
@@ -316,11 +316,11 @@ export default function Select() {
                 <h3 className="text-xl font-bold" style={{ color: selectedSong.coverColor }}>
                   {selectedSong.name}
                 </h3>
-                <p className="text-sm text-white/40">{selectedSong.artist} · BPM {selectedSong.bpm}</p>
+                <p className="text-sm text-white/70 font-medium">{selectedSong.artist} · BPM {selectedSong.bpm}</p>
               </div>
             </div>
 
-            <div className="flex gap-3 mb-4">
+            <div className="flex gap-3 mb-5">
               {selectedSong.difficulties.map((d) => {
                 const color = DIFF_COLORS[d.difficulty];
                 const isSelectedDiff = selectedDifficulty === d.difficulty;
@@ -335,31 +335,32 @@ export default function Select() {
                     onClick={() => unlocked && setSelectedDifficulty(d.difficulty as Difficulty)}
                     onMouseEnter={() => setHoverDiff(d.difficulty)}
                     onMouseLeave={() => setHoverDiff(null)}
-                    className="relative px-6 py-3.5 rounded-xl transition-all duration-300 overflow-hidden"
+                    className="relative px-5 py-4 rounded-xl transition-all duration-300 overflow-hidden"
                     style={{
                       background: isSelectedDiff && unlocked
-                        ? `linear-gradient(135deg, ${color}18, ${color}08)`
-                        : isHover && unlocked ? `${color}08` : 'rgba(255,255,255,0.02)',
-                      border: `1.5px solid ${isSelectedDiff && unlocked ? color + '40' : unlocked ? color + '15' : 'rgba(255,255,255,0.04)'}`,
-                      boxShadow: isSelectedDiff && unlocked ? `0 0 20px ${color}15` : 'none',
+                        ? color
+                        : isHover && unlocked ? `${color}30` : unlocked ? `${color}18` : 'rgba(255,255,255,0.02)',
+                      border: `1.5px solid ${isSelectedDiff && unlocked ? color : unlocked ? color + '40' : 'rgba(255,255,255,0.04)'}`,
+                      boxShadow: isSelectedDiff && unlocked ? `0 0 20px ${color}40` : 'none',
                       opacity: unlocked ? 1 : 0.35,
                       cursor: unlocked ? 'pointer' : 'not-allowed',
                       transform: isSelectedDiff ? 'scale(1.05)' : 'scale(1)',
+                      minHeight: '48px',
                     }}
                   >
                     <div className="relative z-10">
                       <div className="flex items-center gap-2">
-                        {!unlocked && <Lock size={12} style={{ color: color + '80' }} />}
-                        <span className="text-sm font-bold tracking-wider" style={{ color: isSelectedDiff && unlocked ? color : color + '80' }}>
+                        {!unlocked && <Lock size={12} style={{ color: '#fff8' }} />}
+                        <span className="text-sm font-bold tracking-wider" style={{ color: isSelectedDiff && unlocked ? '#fff' : color }}>
                           {d.difficulty}
                         </span>
-                        <span className="text-sm" style={{ color: color + '60' }}>Lv.{d.level}</span>
+                        <span className="text-sm" style={{ color: isSelectedDiff && unlocked ? '#ffffffcc' : `${color}cc` }}>Lv.{d.level}</span>
                       </div>
                       {unlocked && best && (
-                        <div className="text-xs mt-1" style={{ color: color + '50' }}>BEST {best.score.toLocaleString()}</div>
+                        <div className="text-xs mt-1" style={{ color: isSelectedDiff ? '#ffffffaa' : `${color}aa` }}>BEST {best.score.toLocaleString()}</div>
                       )}
                       {!unlocked && unlockText && (
-                        <div className="text-xs mt-1 text-white/25 max-w-[100px] leading-tight">{unlockText}</div>
+                        <div className="text-xs mt-1 text-white/55 max-w-[100px] leading-tight">{unlockText}</div>
                       )}
                     </div>
                   </button>
@@ -370,11 +371,12 @@ export default function Select() {
             {selectedDifficulty && (
               <button
                 onClick={() => handlePlay(selectedSong, selectedDifficulty)}
-                className="w-full flex items-center justify-center gap-3 px-8 py-4 rounded-xl font-bold text-base tracking-wider transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                className="w-full flex items-center justify-center gap-3 px-8 py-5 rounded-xl font-bold text-base tracking-wider transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
                 style={{
                   background: `linear-gradient(135deg, ${selectedSong.coverColor}dd, ${selectedSong.coverColor}aa)`,
                   boxShadow: `0 4px 30px ${selectedSong.coverColor}35`,
                   color: '#fff',
+                  minHeight: '52px',
                 }}
               >
                 <Play size={20} fill="white" />

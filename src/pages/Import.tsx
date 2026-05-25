@@ -50,7 +50,7 @@ export default function Import() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#2a2e38] to-[#323847] text-[#e8eef6] px-6 py-8">
+    <div className="min-h-screen bg-gradient-to-br from-[#3a3f4a] to-[#424850] text-[#f0f4fa] px-6 py-8">
       <div className="max-w-lg mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
@@ -60,7 +60,7 @@ export default function Import() {
           >
             <ArrowLeft size={20} />
           </button>
-          <h1 className="text-2xl font-bold" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+          <h1 className="text-2xl font-bold" style={{ fontFamily: 'Exo, sans-serif' }}>
             导入谱面
           </h1>
         </div>
@@ -72,9 +72,9 @@ export default function Import() {
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}
         >
-          <Upload size={48} className="mx-auto text-white/20 mb-4" />
-          <p className="text-white/50 mb-2">拖拽谱面文件到此处</p>
-          <p className="text-white/30 text-sm">或点击选择文件 (.json)</p>
+          <Upload size={48} className="mx-auto text-white/50 mb-4" />
+          <p className="text-white/75 mb-2 font-medium">拖拽谱面文件到此处</p>
+          <p className="text-white/60 text-sm font-medium">或点击选择文件 (.json)</p>
           <input
             ref={fileRef}
             type="file"
@@ -90,7 +90,7 @@ export default function Import() {
         {/* File info */}
         {fileName && (
           <div className="flex items-center gap-3 p-4 rounded-lg bg-white/5 mb-4">
-            <FileJson size={20} className="text-white/50" />
+            <FileJson size={20} className="text-white/70" />
             <span className="flex-1 text-sm truncate">{fileName}</span>
             {chartData ? (
               <CheckCircle size={20} className="text-green-400" />
@@ -114,7 +114,7 @@ export default function Import() {
         {chartData && (
           <div className="p-4 rounded-lg bg-white/5 border border-white/10 mb-6">
             <h3 className="font-semibold mb-2">{chartData.meta.songName}</h3>
-            <div className="grid grid-cols-2 gap-2 text-sm text-white/50">
+            <div className="grid grid-cols-2 gap-2 text-sm text-white/70 font-medium">
               <span>艺术家: {chartData.meta.artist}</span>
               <span>BPM: {chartData.meta.bpm}</span>
               <span>难度: {chartData.meta.difficulty} {chartData.meta.level}</span>

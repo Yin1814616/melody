@@ -1,118 +1,135 @@
-import { Difficulty } from '@/game/types';
-import { Keyframe } from '@/game/types';
+import { Difficulty, Keyframe, EasingType } from '@/game/types';
 
 export function generateKeyframes(bpm: number, difficulty: Difficulty, duration: number): Keyframe[] {
   const keyframes: Keyframe[] = [];
   const beat = 60000 / bpm;
+  const bar = beat * 4; // 4 beats = 1 measure
 
-  const kf = (time: number, x: number, y: number, rotation: number, alpha: number = 1, scaleX: number = 1, scaleY: number = 1, speed: number = 1) => {
-    keyframes.push({ time, x, y, rotation, alpha, scaleX, scaleY, speed });
+  const kf = (
+    time: number, x: number, y: number, rotation: number,
+    alpha: number = 1, scaleX: number = 1, scaleY: number = 1,
+    speed: number = 1, easing?: EasingType, tiltZ?: number
+  ) => {
+    keyframes.push({ time, x, y, rotation, alpha, scaleX, scaleY, speed, easing, tiltZ });
   };
 
-  // Design: judge line stays STILL in each section, only moves during transitions.
-  // This avoids constant shaking while still providing dynamic movement.
+  // Phigros-style: transitions on beat boundaries.
+  // Includes 360° rotations, splits, and dramatic position changes.
+  // The line holds still during play, moves on measure boundaries.
 
   if (difficulty === 'EZ') {
-    // EZ: mostly stationary, occasional gentle position shifts
-    kf(0, 0.5, 0.65, 0);           // Start center
+    // EZ: gentle movements, small rotations
+    kf(0, 0.5, 0.65, 0);
 
-    kf(15000, 0.5, 0.65, 0);       // Hold center for 15s
-    kf(17000, 0.4, 0.62, 8);       // Smooth shift to left
+    kf(bar * 8, 0.5, 0.65, 0);
+    kf(bar * 8 + bar, 0.42, 0.62, 8, 1, 1, 1, 1, 'easeInOut');
 
-    kf(35000, 0.4, 0.62, 8);       // Hold left for 18s
-    kf(37000, 0.5, 0.65, 0);       // Smooth shift back to center
+    kf(bar * 16, 0.42, 0.62, 8);
+    kf(bar * 16 + bar, 0.58, 0.63, -8, 1, 1, 1, 1, 'easeInOut');
 
-    kf(55000, 0.5, 0.65, 0);       // Hold center for 18s
-    kf(57000, 0.6, 0.62, -8);      // Smooth shift to right
+    kf(bar * 24, 0.58, 0.63, -8);
+    kf(bar * 24 + bar, 0.5, 0.65, 0, 1, 1, 1, 1, 'easeInOut');
 
-    kf(75000, 0.6, 0.62, -8);      // Hold right for 18s
-    kf(77000, 0.5, 0.65, 0);       // Smooth shift back to center
-
-    kf(95000, 0.5, 0.65, 0);       // Hold center
-    kf(97000, 0.45, 0.63, 5);      // Slight shift
-
-    kf(duration, 0.5, 0.65, 0);    // End center
+    kf(duration, 0.5, 0.65, 0, 1, 1, 1, 1, 'easeInOut');
 
   } else if (difficulty === 'HD') {
-    // HD: clear position changes between sections, no constant shaking
-    kf(0, 0.5, 0.65, 0);           // Start center
+    // HD: moderate rotations, position changes every 4-6 bars
+    kf(0, 0.5, 0.65, 0);
 
-    kf(12000, 0.5, 0.65, 0);       // Hold center for 12s
-    kf(14000, 0.3, 0.7, 15);       // Shift to bottom-left
+    kf(bar * 4, 0.5, 0.65, 0);
+    kf(bar * 4 + bar, 0.35, 0.7, 15, 1, 1, 1, 1, 'easeOutCubic');
 
-    kf(30000, 0.3, 0.7, 15);       // Hold for 16s
-    kf(32000, 0.7, 0.4, -20);      // Shift to top-right
+    kf(bar * 10, 0.35, 0.7, 15);
+    kf(bar * 10 + bar, 0.65, 0.45, -20, 1, 1, 1, 1, 'easeInOutCubic');
 
-    kf(48000, 0.7, 0.4, -20);      // Hold for 16s
-    kf(50000, 0.5, 0.55, 0);       // Shift to center-upper
+    kf(bar * 16, 0.65, 0.45, -20);
+    kf(bar * 16 + bar, 0.5, 0.55, 0, 1, 1, 1, 1, 'easeInOut');
 
-    kf(65000, 0.5, 0.55, 0);       // Hold for 15s
-    kf(67000, 0.35, 0.45, 18);     // Shift to left-upper
+    kf(bar * 22, 0.5, 0.55, 0);
+    kf(bar * 22 + bar, 0.4, 0.5, 25, 1, 1, 1, 1, 'easeOutBack');
 
-    kf(82000, 0.35, 0.45, 18);     // Hold for 15s
-    kf(84000, 0.6, 0.7, -12);      // Shift to bottom-right
+    kf(bar * 28, 0.4, 0.5, 25);
+    kf(bar * 28 + bar, 0.6, 0.7, -15, 1, 1, 1, 1, 'easeInOutCubic');
 
-    kf(100000, 0.6, 0.7, -12);     // Hold
-    kf(102000, 0.5, 0.65, 0);      // Return to center
+    kf(bar * 30, 0.6, 0.7, -15);
+    kf(bar * 30 + bar, 0.5, 0.65, 0, 1, 1, 1, 1, 'easeInOut');
 
-    kf(duration, 0.5, 0.65, 0);
+    kf(duration, 0.5, 0.65, 0, 1, 1, 1, 1, 'easeInOut');
 
   } else if (difficulty === 'IN') {
-    // IN: bigger position shifts, some rotation, but still section-based
+    // IN: 360° rotation, tiltZ, fast transitions
     kf(0, 0.5, 0.65, 0);
 
-    kf(10000, 0.5, 0.65, 0);       // Hold 10s
-    kf(12000, 0.25, 0.5, 25);      // Shift far left, tilted
+    // Section 1: sweep to left with tilt
+    kf(bar * 3, 0.5, 0.65, 0);
+    kf(bar * 3 + bar * 0.5, 0.25, 0.5, 30, 1, 1, 1, 1, 'easeOutCubic', 8);
 
-    kf(25000, 0.25, 0.5, 25);      // Hold 13s
-    kf(27000, 0.75, 0.4, -30);     // Shift far right, tilted opposite
+    // Section 2: 360° spin! Full rotation over 2 bars
+    kf(bar * 7, 0.25, 0.5, 30, 1, 1, 1, 1, undefined, 8);
+    kf(bar * 7 + bar * 2, 0.25, 0.5, 390, 1, 1, 1, 1, 'easeInOutCubic', 0); // 360° spin
 
-    kf(40000, 0.75, 0.4, -30);     // Hold 13s
-    kf(42000, 0.5, 0.3, 0);        // Shift to top-center
+    // Section 3: sweep to right with negative tilt
+    kf(bar * 11, 0.25, 0.5, 390, 1, 1, 1, 1, undefined, 0);
+    kf(bar * 11 + bar * 0.5, 0.75, 0.4, 360, 1, 1, 1, 1, 'easeInOutCubic', -10); // normalize rotation
 
-    kf(55000, 0.5, 0.3, 0);        // Hold 13s
-    kf(57000, 0.3, 0.7, 20);       // Shift to bottom-left
+    // Section 4: move to top center
+    kf(bar * 15, 0.75, 0.4, 360, 1, 1, 1, 1, undefined, -10);
+    kf(bar * 15 + bar * 0.5, 0.5, 0.35, 0, 1, 1, 1, 1, 'easeOutBack', 0);
 
-    kf(70000, 0.3, 0.7, 20);       // Hold 13s
-    kf(72000, 0.7, 0.6, -25);      // Shift to right
+    // Section 5: dramatic sweep to bottom-left
+    kf(bar * 19, 0.5, 0.35, 0);
+    kf(bar * 19 + bar * 0.5, 0.3, 0.7, 25, 1, 1, 1, 1, 'easeInOutCubic', 12);
 
-    kf(85000, 0.7, 0.6, -25);      // Hold 13s
-    kf(87000, 0.5, 0.65, 0);       // Return center
+    // Section 6: another spin — reverse direction
+    kf(bar * 23, 0.3, 0.7, 25, 1, 1, 1, 1, undefined, 12);
+    kf(bar * 23 + bar * 2, 0.3, 0.7, -335, 1, 1, 1, 1, 'easeInOutCubic', 0); // -360° spin
 
-    kf(100000, 0.5, 0.65, 0);      // Hold
-    kf(102000, 0.4, 0.55, 15);     // Slight shift
+    // Section 7: return to center
+    kf(bar * 27, 0.3, 0.7, -335, 1, 1, 1, 1, undefined, 0);
+    kf(bar * 27 + bar * 0.5, 0.5, 0.65, 0, 1, 1, 1, 1, 'easeInOut');
 
-    kf(duration, 0.5, 0.65, 0);
+    kf(duration, 0.5, 0.65, 0, 1, 1, 1, 1, 'easeInOut');
 
   } else { // AT
-    // AT: dramatic shifts, larger rotations, but still NOT constantly shaking
+    // AT: Phigros extreme — multiple 360° spins, dramatic position changes, 3D tilt
     kf(0, 0.5, 0.65, 0);
 
-    kf(8000, 0.5, 0.65, 0);        // Hold 8s
-    kf(10000, 0.2, 0.4, 35);       // Far left, big tilt
+    // Section 1: fast sweep to far left with tilt
+    kf(bar * 2, 0.5, 0.65, 0);
+    kf(bar * 2 + beat * 2, 0.15, 0.4, 40, 1, 1, 1, 1, 'easeOutBack', 15);
 
-    kf(20000, 0.2, 0.4, 35);       // Hold 10s
-    kf(22000, 0.8, 0.3, -40);      // Far right, opposite tilt
+    // Section 2: 360° spin while moving to right
+    kf(bar * 5, 0.15, 0.4, 40, 1, 1, 1, 1, undefined, 15);
+    kf(bar * 5 + bar * 1.5, 0.85, 0.3, 400, 1, 1, 1, 1, 'easeInOutCubic', -15); // 360° spin + move
 
-    kf(32000, 0.8, 0.3, -40);      // Hold 10s
-    kf(34000, 0.5, 0.5, 0);        // Center
+    // Section 3: normalize rotation, move to center
+    kf(bar * 9, 0.85, 0.3, 400, 1, 1, 1, 1, undefined, -15);
+    kf(bar * 9 + beat * 2, 0.5, 0.5, 360, 1, 1, 1, 1, 'easeOutCubic', 0);
 
-    kf(44000, 0.5, 0.5, 0);        // Hold 10s
-    kf(46000, 0.25, 0.65, 30);     // Bottom-left
+    // Section 4: dramatic drop to bottom with tilt
+    kf(bar * 12, 0.5, 0.5, 360, 1, 1, 1, 1, undefined, 0);
+    kf(bar * 12 + beat * 2, 0.3, 0.75, 30, 1, 1, 1, 1, 'easeOutBack', 10);
 
-    kf(56000, 0.25, 0.65, 30);     // Hold 10s
-    kf(58000, 0.75, 0.35, -35);    // Top-right
+    // Section 5: reverse 360° spin!
+    kf(bar * 15, 0.3, 0.75, 30, 1, 1, 1, 1, undefined, 10);
+    kf(bar * 15 + bar * 1.5, 0.7, 0.35, -330, 1, 1, 1, 1, 'easeInOutCubic', -10); // -360° spin
 
-    kf(68000, 0.75, 0.35, -35);    // Hold 10s
-    kf(70000, 0.4, 0.5, 20);       // Mid-left
+    // Section 6: bounce to center-top
+    kf(bar * 19, 0.7, 0.35, -330, 1, 1, 1, 1, undefined, -10);
+    kf(bar * 19 + beat * 2, 0.5, 0.3, 0, 1, 1, 1, 1, 'bounce', 5);
 
-    kf(80000, 0.4, 0.5, 20);       // Hold 10s
-    kf(82000, 0.6, 0.7, -15);      // Bottom-right
+    // Section 7: another full spin with position change
+    kf(bar * 22, 0.5, 0.3, 0, 1, 1, 1, 1, undefined, 5);
+    kf(bar * 22 + bar * 2, 0.5, 0.65, 360, 1, 1, 1, 1, 'easeInOutCubic', 0); // 360° spin back to center
 
-    kf(92000, 0.6, 0.7, -15);      // Hold 10s
-    kf(94000, 0.5, 0.65, 0);       // Return center
+    // Section 8: final dramatic sweep
+    kf(bar * 26, 0.5, 0.65, 360, 1, 1, 1, 1, undefined, 0);
+    kf(bar * 26 + beat * 2, 0.6, 0.7, -15, 1, 1, 1, 1, 'easeOutCubic', -5);
 
-    kf(duration, 0.5, 0.65, 0);
+    kf(bar * 29, 0.6, 0.7, -15, 1, 1, 1, 1, undefined, -5);
+    kf(bar * 29 + beat * 2, 0.5, 0.65, 0, 1, 1, 1, 1, 'easeInOut');
+
+    kf(duration, 0.5, 0.65, 0, 1, 1, 1, 1, 'easeInOut');
   }
 
   return keyframes;

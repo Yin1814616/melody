@@ -37,11 +37,11 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#2a2e38] to-[#323847] text-[#e8eef6] overflow-hidden relative select-none">
+    <div className="min-h-screen bg-gradient-to-br from-[#3a3f4a] to-[#424850] text-[#f0f4fa] overflow-hidden relative select-none">
       {/* 多层背景 */}
       <div className="absolute inset-0">
         <div className="absolute inset-0" style={{
-          background: 'radial-gradient(ellipse at 35% 35%, #343d4a 0%, #2a2e38 60%, #252a32 100%)',
+          background: 'radial-gradient(ellipse at 35% 35%, #4a5568 0%, #3a3f4a 60%, #353a44 100%)',
         }} />
         {/* 左侧光照 */}
         <div
@@ -96,11 +96,11 @@ export default function Home() {
         }}
       >
         <img
-          src="/images/home-character.jpg"
+          src="/images/home-character.png"
           alt=""
           className="h-[92vh] object-cover object-bottom"
           style={{
-            filter: 'brightness(0.65) saturate(1.3) contrast(1.05)',
+            filter: 'brightness(0.75) saturate(1.3) contrast(1.05)',
             maskImage: 'linear-gradient(to left, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 45%, transparent 75%)',
           }}
         />
@@ -140,7 +140,7 @@ export default function Home() {
             <div className="flex items-center justify-center mb-6">
               <Sparkles
                 size={22}
-                style={{ color: '#ff6b9d70', filter: 'drop-shadow(0 0 10px #ff6b9d40)' }}
+                style={{ color: '#ff6b9daa', filter: 'drop-shadow(0 0 10px #ff6b9d60)' }}
               />
             </div>
             <h1
@@ -151,7 +151,7 @@ export default function Home() {
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 filter: 'drop-shadow(0 0 50px rgba(255,107,157,0.4)) drop-shadow(0 6px 0 rgba(0,0,0,0.3))',
-                fontFamily: '"Orbitron", "Noto Sans SC", sans-serif',
+                fontFamily: '"Exo", "Noto Sans SC", sans-serif',
                 letterSpacing: '0.06em',
                 backgroundSize: '200% 200%',
                 animation: 'shimmer 4s linear infinite',
@@ -175,7 +175,7 @@ export default function Home() {
               transform: subtitleVisible ? 'translateY(0)' : 'translateY(25px)',
             }}
           >
-            <p className="text-xl tracking-[0.4em] font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>
+            <p className="text-xl tracking-[0.4em] font-bold" style={{ color: 'rgba(255,255,255,0.85)' }}>
               当旋律降临，世界开始旋转
             </p>
           </div>
@@ -193,10 +193,10 @@ export default function Home() {
             onClick={() => navigate('/chapters')}
             className="group relative px-24 py-7 rounded-3xl font-bold text-2xl tracking-[0.4em] transition-all duration-500 hover:scale-105 active:scale-95"
             style={{
-              background: 'linear-gradient(135deg, rgba(255,107,157,0.2), rgba(124,92,191,0.2), rgba(96,165,250,0.15))',
-              border: '2px solid rgba(255,107,157,0.35)',
-              color: '#ff6b9d',
-              boxShadow: '0 0 60px rgba(255,107,157,0.15), 0 0 120px rgba(124,92,191,0.08), inset 0 0 50px rgba(255,107,157,0.05)',
+              background: 'linear-gradient(135deg, rgba(255,107,157,0.35), rgba(124,92,191,0.35), rgba(96,165,250,0.25))',
+              border: '2px solid rgba(255,107,157,0.6)',
+              color: '#fff',
+              boxShadow: '0 0 60px rgba(255,107,157,0.2), 0 0 120px rgba(124,92,191,0.1), inset 0 0 50px rgba(255,107,157,0.08)',
             }}
           >
             <div className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
@@ -211,22 +211,21 @@ export default function Home() {
         {/* 玩家统计 */}
         {totalPlayed > 0 && (
           <div
-            className="mt-16 flex items-center gap-12 transition-all duration-1000 ease-out"
-            style={{
+            className="mt-16 flex items-center gap-12 transition-all duration-1000 ease-out"            style={{
               opacity: buttonsVisible ? 1 : 0,
               transform: buttonsVisible ? 'translateY(0)' : 'translateY(20px)',
             }}
           >
             <div className="flex items-center gap-3">
-              <Music size={20} style={{ color: 'rgba(255,255,255,0.35)' }} />
-              <span className="text-base" style={{ color: 'rgba(255,255,255,0.35)' }}>
+              <Music size={20} style={{ color: 'rgba(255,255,255,0.7)' }} />
+              <span className="text-base font-medium" style={{ color: 'rgba(255,255,255,0.7)' }}>
                 已游玩 {totalPlayed} 首
               </span>
             </div>
             {bestGrade && (
               <div className="flex items-center gap-3">
-                <Trophy size={20} style={{ color: 'rgba(255,255,255,0.35)' }} />
-                <span className="text-base" style={{ color: 'rgba(255,255,255,0.35)' }}>
+                <Trophy size={20} style={{ color: 'rgba(255,255,255,0.7)' }} />
+                <span className="text-base font-medium" style={{ color: 'rgba(255,255,255,0.7)' }}>
                   最佳评级 {bestGrade}
                 </span>
               </div>
@@ -236,16 +235,17 @@ export default function Home() {
 
         {/* 导入谱面入口 */}
         <div
-          className="absolute bottom-12 right-12 transition-all duration-1000 ease-out"
+          className="absolute bottom-10 right-10 transition-all duration-1000 ease-out"
           style={{ opacity: buttonsVisible ? 1 : 0 }}
         >
           <button
             onClick={() => navigate('/import')}
-            className="flex items-center gap-3 px-6 py-3 rounded-full text-base transition-all duration-300 hover:scale-105 active:scale-95"
+            className="flex items-center gap-3 px-6 py-3.5 rounded-full text-base transition-all duration-300 hover:scale-105 active:scale-95"
             style={{
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              color: 'rgba(255,255,255,0.4)',
+              background: 'rgba(255,255,255,0.12)',
+              border: '1px solid rgba(255,255,255,0.2)',
+              color: 'rgba(255,255,255,0.7)',
+              minHeight: '44px',
             }}
           >
             <Upload size={16} />
@@ -255,10 +255,10 @@ export default function Home() {
 
         {/* 底部版本号 */}
         <div
-          className="absolute bottom-12 left-12 transition-all duration-1000 ease-out"
-          style={{ opacity: buttonsVisible ? 0.4 : 0 }}
+          className="absolute bottom-10 left-10 transition-all duration-1000 ease-out"
+          style={{ opacity: buttonsVisible ? 0.7 : 0 }}
         >
-          <span className="text-sm tracking-widest" style={{ color: 'rgba(255,255,255,0.2)' }}>
+          <span className="text-sm tracking-widest font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>
             v1.0.0
           </span>
         </div>
