@@ -23,6 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
+# Environment variables
+.env
+.env.local
+
 # Phigros raw resources (too large for git)
 public/Phigros_Resource-main/
 public/Phigros_Resource-main.zip

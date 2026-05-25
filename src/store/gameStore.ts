@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { PlayResult, Difficulty, GamePhase } from '../game/types';
 import { CHAPTERS } from '../data/songs';
+import { saveScore, syncScores } from '../lib/scoreService';
+import { isSupabaseConfigured } from '../lib/supabase';
 
 // Grade hierarchy for unlock checking
 const GRADE_ORDER = ['F', 'C', 'B', 'A', 'S', 'V', 'Φ'];
@@ -19,6 +21,11 @@ interface GameState {
   combo: number;
   result: PlayResult | null;
   bestScores: Record<string, PlayResult>;
+  syncing: boolean;
+  /** Current logged-in user id (set by auth context) */
+  currentUserId: string | null;
+  /** Current logged-in username (set by auth context) */
+  currentUsername: string | null;
 
   setPhase: (phase: GamePhase) => void;
   setCurrentSong: (songId: string, difficulty: Difficulty) => void;
@@ -26,6 +33,10 @@ interface GameState {
   setResult: (result: PlayResult) => void;
   saveBestScore: (result: PlayResult) => void;
   reset: () => void;
+  /** Set current user info from auth context */
+  setCurrentUser: (userId: string | null, username: string | null) => void;
+  /** Sync scores with Supabase cloud */
+  syncWithCloud: (userId: string, username: string) => Promise<void>;
   /** Check if a difficulty is unlocked for a song */
   isUnlocked: (songId: string, difficulty: string, unlockCondition?: { songId: string; difficulty: string; minGrade: string }) => boolean;
   /** Get the unlock condition text for display */
@@ -48,6 +59,9 @@ export const useGameStore = create<GameState>((set, get) => ({
   combo: 0,
   result: null,
   bestScores: loadBestScores(),
+  syncing: false,
+  currentUserId: null,
+  currentUsername: null,
 
   setPhase: (phase) => set({ phase }),
   setCurrentSong: (songId, difficulty) => set({ currentSongId: songId, currentDifficulty: difficulty, score: 0, combo: 0, result: null }),
@@ -59,10 +73,69 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (!current || result.score > current.score) {
       const newBest = { ...get().bestScores, [key]: result };
       set({ bestScores: newBest });
-      saveBestScores(newBest);
+      saveBestScoresLocal(newBest);
+
+      // Save to cloud if configured and user is logged in
+      const userId = get().currentUserId;
+      const username = get().currentUsername;
+      if (isSupabaseConfigured() && userId) {
+        saveScore({
+          user_id: userId,
+          username: username || '',
+          song_id: result.songId,
+          difficulty: result.difficulty,
+          score: result.score,
+          grade: result.grade,
+          perfect: result.perfect,
+          good: result.good,
+          miss: result.miss,
+          max_combo: result.maxCombo,
+        }).catch(() => {});
+      }
     }
   },
   reset: () => set({ phase: 'loading', score: 0, combo: 0, result: null }),
+  setCurrentUser: (userId, username) => set({ currentUserId: userId, currentUsername: username }),
+
+  syncWithCloud: async (userId: string, username: string) => {
+    if (!isSupabaseConfigured()) return;
+    set({ syncing: true, currentUserId: userId, currentUsername: username });
+    try {
+      const localScores = get().bestScores;
+      const localMap: Record<string, { score: number; grade: string; perfect: number; good: number; miss: number; maxCombo: number }> = {};
+      for (const [key, val] of Object.entries(localScores)) {
+        localMap[key] = {
+          score: val.score,
+          grade: val.grade,
+          perfect: val.perfect,
+          good: val.good,
+          miss: val.miss,
+          maxCombo: val.maxCombo,
+        };
+      }
+      const merged = await syncScores(userId, username, localMap);
+      const newBest: Record<string, PlayResult> = {};
+      for (const [key, val] of Object.entries(merged)) {
+        newBest[key] = {
+          songId: key.split('-')[0],
+          difficulty: key.split('-').slice(1).join('-') as Difficulty,
+          score: val.score,
+          grade: val.grade,
+          perfect: val.perfect,
+          good: val.good,
+          miss: val.miss,
+          maxCombo: val.maxCombo,
+          timestamp: Date.now(),
+        };
+      }
+      set({ bestScores: newBest });
+      saveBestScoresLocal(newBest);
+    } catch (e) {
+      console.error('[Sync] Failed:', e);
+    } finally {
+      set({ syncing: false });
+    }
+  },
 
   isUnlocked: (_songId: string, _difficulty: string, unlockCondition?: { songId: string; difficulty: string; minGrade: string }) => {
     if (!unlockCondition) return true;
@@ -137,14 +210,14 @@ export const useGameStore = create<GameState>((set, get) => ({
 
 function loadBestScores(): Record<string, PlayResult> {
   try {
-    const data = localStorage.getItem('phigros-best-scores');
+    const data = localStorage.getItem('melody-best-scores') || localStorage.getItem('phigros-best-scores');
     return data ? JSON.parse(data) : {};
   } catch {
     return {};
   }
 }
 
-function saveBestScores(scores: Record<string, PlayResult>) {
+function saveBestScoresLocal(scores: Record<string, PlayResult>) {
   try {
     localStorage.setItem('melody-best-scores', JSON.stringify(scores));
   } catch {

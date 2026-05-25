@@ -1,11 +1,13 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play, Music, Trophy, Upload, Sparkles } from 'lucide-react';
+import { Play, Music, Trophy, Upload, Sparkles, LogIn, LogOut, User, BarChart3 } from 'lucide-react';
 import { useGameStore } from '@/store/gameStore';
+import { useAuth } from '@/lib/auth';
 
 export default function Home() {
   const navigate = useNavigate();
   const bestScores = useGameStore(s => s.bestScores);
+  const { user, signOut, isConfigured } = useAuth();
   const [ready, setReady] = useState(false);
   const [titleVisible, setTitleVisible] = useState(false);
   const [subtitleVisible, setSubtitleVisible] = useState(false);
@@ -235,9 +237,22 @@ export default function Home() {
 
         {/* 导入谱面入口 */}
         <div
-          className="absolute bottom-10 right-10 transition-all duration-1000 ease-out"
+          className="absolute bottom-10 right-10 flex items-center gap-3 transition-all duration-1000 ease-out"
           style={{ opacity: buttonsVisible ? 1 : 0 }}
         >
+          <button
+            onClick={() => navigate('/leaderboard')}
+            className="flex items-center gap-3 px-6 py-3.5 rounded-full text-base transition-all duration-300 hover:scale-105 active:scale-95"
+            style={{
+              background: 'rgba(251,191,36,0.1)',
+              border: '1px solid rgba(251,191,36,0.25)',
+              color: '#fbbf24',
+              minHeight: '44px',
+            }}
+          >
+            <BarChart3 size={16} />
+            <span>排行榜</span>
+          </button>
           <button
             onClick={() => navigate('/import')}
             className="flex items-center gap-3 px-6 py-3.5 rounded-full text-base transition-all duration-300 hover:scale-105 active:scale-95"
@@ -253,13 +268,48 @@ export default function Home() {
           </button>
         </div>
 
-        {/* 底部版本号 */}
+        {/* 底部：用户信息 + 版本号 */}
         <div
-          className="absolute bottom-10 left-10 transition-all duration-1000 ease-out"
-          style={{ opacity: buttonsVisible ? 0.7 : 0 }}
+          className="absolute bottom-10 left-10 flex items-center gap-4 transition-all duration-1000 ease-out"
+          style={{ opacity: buttonsVisible ? 1 : 0 }}
         >
-          <span className="text-sm tracking-widest font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>
-            v1.0.0
+          {isConfigured && (
+            user ? (
+              <button
+                onClick={() => signOut()}
+                className="flex items-center gap-2 px-4 py-2 rounded-full text-sm transition-all duration-200 hover:scale-105 active:scale-95"
+                style={{
+                  background: 'rgba(255,255,255,0.08)',
+                  border: '1px solid rgba(255,255,255,0.12)',
+                  color: 'rgba(255,255,255,0.7)',
+                }}
+              >
+                <User size={14} />
+                <span className="font-medium">{user.user_metadata?.username || user.email?.split('@')[0]}</span>
+                <LogOut size={12} style={{ color: 'rgba(255,255,255,0.4)' }} />
+              </button>
+            ) : (
+              <button
+                onClick={() => navigate('/auth')}
+                className="flex items-center gap-2 px-4 py-2 rounded-full text-sm transition-all duration-200 hover:scale-105 active:scale-95"
+                style={{
+                  background: '#ff6b9d20',
+                  border: '1px solid #ff6b9d40',
+                  color: '#ff6b9d',
+                }}
+              >
+                <LogIn size={14} />
+                <span className="font-bold">登录</span>
+              </button>
+            )
+          )}
+          {!isConfigured && (
+            <span className="text-xs font-medium" style={{ color: 'rgba(255,255,255,0.25)' }}>
+              离线模式
+            </span>
+          )}
+          <span className="text-sm tracking-widest font-medium" style={{ color: 'rgba(255,255,255,0.3)' }}>
+            v1.1.0
           </span>
         </div>
       </div>

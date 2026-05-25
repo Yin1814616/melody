@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Play, Lock, ChevronRight, Music, ArrowLeft, Quote } from 'lucide-react';
+import { Play, Lock, ChevronRight, Music, ArrowLeft, Quote, Trophy } from 'lucide-react';
 import { CHAPTERS } from '@/data/songs';
 import { SongInfo, Difficulty } from '@/game/types';
 import { useGameStore } from '@/store/gameStore';
@@ -330,40 +330,51 @@ export default function Select() {
                 const unlockText = getUnlockText(d.unlockCondition);
                 const isHover = hoverDiff === d.difficulty;
                 return (
-                  <button
-                    key={d.difficulty}
-                    onClick={() => unlocked && setSelectedDifficulty(d.difficulty as Difficulty)}
-                    onMouseEnter={() => setHoverDiff(d.difficulty)}
-                    onMouseLeave={() => setHoverDiff(null)}
-                    className="relative px-5 py-4 rounded-xl transition-all duration-300 overflow-hidden"
-                    style={{
-                      background: isSelectedDiff && unlocked
-                        ? color
-                        : isHover && unlocked ? `${color}30` : unlocked ? `${color}18` : 'rgba(255,255,255,0.02)',
-                      border: `1.5px solid ${isSelectedDiff && unlocked ? color : unlocked ? color + '40' : 'rgba(255,255,255,0.04)'}`,
-                      boxShadow: isSelectedDiff && unlocked ? `0 0 20px ${color}40` : 'none',
-                      opacity: unlocked ? 1 : 0.35,
-                      cursor: unlocked ? 'pointer' : 'not-allowed',
-                      transform: isSelectedDiff ? 'scale(1.05)' : 'scale(1)',
-                      minHeight: '48px',
-                    }}
-                  >
-                    <div className="relative z-10">
-                      <div className="flex items-center gap-2">
-                        {!unlocked && <Lock size={12} style={{ color: '#fff8' }} />}
-                        <span className="text-sm font-bold tracking-wider" style={{ color: isSelectedDiff && unlocked ? '#fff' : color }}>
-                          {d.difficulty}
-                        </span>
-                        <span className="text-sm" style={{ color: isSelectedDiff && unlocked ? '#ffffffcc' : `${color}cc` }}>Lv.{d.level}</span>
+                  <div key={d.difficulty} className="flex items-center gap-2">
+                    <button
+                      onClick={() => unlocked && setSelectedDifficulty(d.difficulty as Difficulty)}
+                      onMouseEnter={() => setHoverDiff(d.difficulty)}
+                      onMouseLeave={() => setHoverDiff(null)}
+                      className="relative px-5 py-4 rounded-xl transition-all duration-300 overflow-hidden"
+                      style={{
+                        background: isSelectedDiff && unlocked
+                          ? color
+                          : isHover && unlocked ? `${color}30` : unlocked ? `${color}18` : 'rgba(255,255,255,0.02)',
+                        border: `1.5px solid ${isSelectedDiff && unlocked ? color : unlocked ? color + '40' : 'rgba(255,255,255,0.04)'}`,
+                        boxShadow: isSelectedDiff && unlocked ? `0 0 20px ${color}40` : 'none',
+                        opacity: unlocked ? 1 : 0.35,
+                        cursor: unlocked ? 'pointer' : 'not-allowed',
+                        transform: isSelectedDiff ? 'scale(1.05)' : 'scale(1)',
+                        minHeight: '48px',
+                      }}
+                    >
+                      <div className="relative z-10">
+                        <div className="flex items-center gap-2">
+                          {!unlocked && <Lock size={12} style={{ color: '#fff8' }} />}
+                          <span className="text-sm font-bold tracking-wider" style={{ color: isSelectedDiff && unlocked ? '#fff' : color }}>
+                            {d.difficulty}
+                          </span>
+                          <span className="text-sm" style={{ color: isSelectedDiff && unlocked ? '#ffffffcc' : `${color}cc` }}>Lv.{d.level}</span>
+                        </div>
+                        {unlocked && best && (
+                          <div className="text-xs mt-1" style={{ color: isSelectedDiff ? '#ffffffaa' : `${color}aa` }}>BEST {best.score.toLocaleString()}</div>
+                        )}
+                        {!unlocked && unlockText && (
+                          <div className="text-xs mt-1 text-white/55 max-w-[100px] leading-tight">{unlockText}</div>
+                        )}
                       </div>
-                      {unlocked && best && (
-                        <div className="text-xs mt-1" style={{ color: isSelectedDiff ? '#ffffffaa' : `${color}aa` }}>BEST {best.score.toLocaleString()}</div>
-                      )}
-                      {!unlocked && unlockText && (
-                        <div className="text-xs mt-1 text-white/55 max-w-[100px] leading-tight">{unlockText}</div>
-                      )}
-                    </div>
-                  </button>
+                    </button>
+                    {unlocked && (
+                      <button
+                        onClick={() => navigate(`/leaderboard/${selectedSong.id}/${d.difficulty}`)}
+                        className="flex items-center justify-center w-9 h-9 rounded-lg transition-all duration-200 hover:scale-110 active:scale-95"
+                        style={{ background: `${color}15`, border: `1px solid ${color}25` }}
+                        title={`${d.difficulty} 排行榜`}
+                      >
+                        <Trophy size={14} style={{ color }} />
+                      </button>
+                    )}
+                  </div>
                 );
               })}
             </div>

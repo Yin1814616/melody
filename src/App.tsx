@@ -1,22 +1,31 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from '@/lib/auth';
 import Home from '@/pages/Home';
 import ChapterSelect from '@/pages/ChapterSelect';
 import Select from '@/pages/Select';
 import Play from '@/pages/Play';
 import Result from '@/pages/Result';
 import Import from '@/pages/Import';
+import Auth from '@/pages/Auth';
+import Leaderboard from '@/pages/Leaderboard';
+import LeaderboardOverview from '@/pages/LeaderboardOverview';
 
 export default function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/chapters" element={<ChapterSelect />} />
-        <Route path="/select/:chapterId" element={<Select />} />
-        <Route path="/play/:songId/:difficulty" element={<Play />} />
-        <Route path="/result/:songId/:difficulty" element={<Result />} />
-        <Route path="/import" element={<Import />} />
-      </Routes>
-    </Router>
+    <AuthProvider>
+      <Router>
+        <Routes>
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/chapters" element={<ChapterSelect />} />
+          <Route path="/select/:chapterId" element={<Select />} />
+          <Route path="/play/:songId/:difficulty" element={<Play />} />
+          <Route path="/result/:songId/:difficulty" element={<Result />} />
+          <Route path="/leaderboard" element={<LeaderboardOverview />} />
+          <Route path="/leaderboard/:songId/:difficulty" element={<Leaderboard />} />
+          <Route path="/import" element={<Import />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
   );
 }

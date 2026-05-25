@@ -351,13 +351,13 @@ export default function Result() {
 
         {/* Actions */}
         <div
-          className={`flex gap-6 mt-10 transition-all duration-500 ${
+          className={`flex gap-4 mt-10 transition-all duration-500 ${
             showActions ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
         >
           <button
             onClick={() => navigate('/chapters')}
-            className="flex items-center gap-2.5 px-8 py-4 rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 text-base"
+            className="flex items-center gap-2 px-6 py-4 rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 text-sm"
             style={{
               background: 'rgba(255,255,255,0.04)',
               border: `1px solid rgba(255,255,255,0.08)`,
@@ -365,12 +365,25 @@ export default function Result() {
               minHeight: '48px',
             }}
           >
-            <Home size={18} />
+            <Home size={16} />
             <span>返回</span>
           </button>
           <button
+            onClick={() => navigate(`/leaderboard/${songId}/${difficulty}`)}
+            className="flex items-center gap-2 px-6 py-4 rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 text-sm font-bold"
+            style={{
+              background: 'rgba(251,191,36,0.1)',
+              border: '1px solid rgba(251,191,36,0.25)',
+              color: '#fbbf24',
+              minHeight: '48px',
+            }}
+          >
+            <Trophy size={16} />
+            <span>排行榜</span>
+          </button>
+          <button
             onClick={() => navigate(`/play/${songId}/${difficulty}`)}
-            className="flex items-center gap-2.5 px-8 py-4 rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 font-bold text-base"
+            className="flex items-center gap-2 px-6 py-4 rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 font-bold text-sm"
             style={{
               background: `linear-gradient(135deg, ${themeColor}30, ${themeColor}12)`,
               border: `1.5px solid ${themeColor}45`,
@@ -379,7 +392,7 @@ export default function Result() {
               minHeight: '48px',
             }}
           >
-            <RotateCcw size={18} />
+            <RotateCcw size={16} />
             <span>重试</span>
           </button>
         </div>
