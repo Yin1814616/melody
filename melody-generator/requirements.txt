@@ -1,0 +1,21 @@
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+librosa>=0.10.2
+numpy>=1.26.0
+soundfile>=0.12.1
+aiofiles>=23.2.1
+
+# beat-this: 2024 Transformer beat tracker trained on Ballroom, SMC, HJDB,
+# RWC, Hainsworth, Beatles, ASAP (classical piano) and more.
+# Extracts both beats AND downbeats. Best accuracy across all music genres.
+# Requires PyTorch — install first: https://pytorch.org/get-started/locally/
+# pip install torch torchaudio  (CPU-only is fine for inference)
+beat-this
+
+# BeatNet: CRNN + particle filter, also extracts beats + downbeats + meter.
+# Good fallback if beat-this is unavailable.
+# BeatNet
+
+# madmom: classic DNN beat tracker, reliable on Python <=3.10.
+# madmom>=0.16.1
