@@ -9,6 +9,7 @@ import Import from '@/pages/Import';
 import Auth from '@/pages/Auth';
 import Leaderboard from '@/pages/Leaderboard';
 import LeaderboardOverview from '@/pages/LeaderboardOverview';
+import Settings from '@/pages/Settings';
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/leaderboard" element={<LeaderboardOverview />} />
           <Route path="/leaderboard/:songId/:difficulty" element={<Leaderboard />} />
           <Route path="/import" element={<Import />} />
+          <Route path="/settings" element={<Settings />} />
         </Routes>
       </Router>
     </AuthProvider>

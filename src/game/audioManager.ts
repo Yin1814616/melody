@@ -67,6 +67,10 @@ export class AudioManager {
     if (this.gainNode) this.gainNode.gain.value = vol;
   }
 
+  setSfxVolume(vol: number) {
+    if (this.sfxGainNode) this.sfxGainNode.gain.value = vol;
+  }
+
   /**
    * Update the current musical key/chord so hit sounds harmonize.
    * Called from the engine when the chord changes.

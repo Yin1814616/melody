@@ -10,7 +10,7 @@ import { PlayResult, ChartData } from '@/game/types';
 export default function Play() {
   const { songId, difficulty } = useParams<{ songId: string; difficulty: string }>();
   const navigate = useNavigate();
-  const { setResult, saveBestScore, updateScore } = useGameStore();
+  const { setResult, saveBestScore, updateScore, settings } = useGameStore();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<GameEngine | null>(null);
   const startTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -53,6 +53,13 @@ export default function Play() {
         }
 
         await engine.loadChart(chart);
+
+        // Apply user settings
+        engine.setAudioOffset(settings.audioOffset);
+        engine.setNoteSpeed(settings.noteSpeed);
+        engine.setSfxVolume(settings.sfxVolume);
+        engine.setGuideLinesVisible(settings.guideLines);
+        setGuideLinesVisible(settings.guideLines);
 
         // Set background cover image from song/chapter data
         const song = ALL_SONGS.find(s => s.id === songId);
@@ -104,6 +111,9 @@ export default function Play() {
         }
 
         await engine.loadAudioFromBuffer(audioBuffer);
+
+        // Apply BGM volume
+        engine.audio.setVolume(settings.bgmVolume);
 
         engine.onEnd(handleEnd);
         engine.onScore((s, c) => {

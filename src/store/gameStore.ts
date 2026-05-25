@@ -13,6 +13,41 @@ function gradeMeetsRequirement(achieved: string, required: string): boolean {
   return achievedIdx >= requiredIdx;
 }
 
+export interface GameSettings {
+  /** Audio offset in ms — positive = notes appear earlier (audio late), negative = notes appear later (audio early) */
+  audioOffset: number;
+  /** BGM volume 0-1 */
+  bgmVolume: number;
+  /** SFX (hit sound) volume 0-1 */
+  sfxVolume: number;
+  /** Show guide lines */
+  guideLines: boolean;
+  /** Note fall speed multiplier */
+  noteSpeed: number;
+}
+
+const DEFAULT_SETTINGS: GameSettings = {
+  audioOffset: 0,
+  bgmVolume: 0.8,
+  sfxVolume: 0.5,
+  guideLines: true,
+  noteSpeed: 1.0,
+};
+
+function loadSettings(): GameSettings {
+  try {
+    const data = localStorage.getItem('melody-settings');
+    if (data) return { ...DEFAULT_SETTINGS, ...JSON.parse(data) };
+  } catch { /* ignore */ }
+  return { ...DEFAULT_SETTINGS };
+}
+
+function saveSettingsLocal(settings: GameSettings) {
+  try {
+    localStorage.setItem('melody-settings', JSON.stringify(settings));
+  } catch { /* ignore */ }
+}
+
 interface GameState {
   phase: GamePhase;
   currentSongId: string | null;
@@ -22,10 +57,9 @@ interface GameState {
   result: PlayResult | null;
   bestScores: Record<string, PlayResult>;
   syncing: boolean;
-  /** Current logged-in user id (set by auth context) */
   currentUserId: string | null;
-  /** Current logged-in username (set by auth context) */
   currentUsername: string | null;
+  settings: GameSettings;
 
   setPhase: (phase: GamePhase) => void;
   setCurrentSong: (songId: string, difficulty: Difficulty) => void;
@@ -33,21 +67,15 @@ interface GameState {
   setResult: (result: PlayResult) => void;
   saveBestScore: (result: PlayResult) => void;
   reset: () => void;
-  /** Set current user info from auth context */
   setCurrentUser: (userId: string | null, username: string | null) => void;
-  /** Sync scores with Supabase cloud */
   syncWithCloud: (userId: string, username: string) => Promise<void>;
-  /** Check if a difficulty is unlocked for a song */
+  updateSettings: (partial: Partial<GameSettings>) => void;
+  resetSettings: () => void;
   isUnlocked: (songId: string, difficulty: string, unlockCondition?: { songId: string; difficulty: string; minGrade: string }) => boolean;
-  /** Get the unlock condition text for display */
   getUnlockText: (unlockCondition?: { songId: string; difficulty: string; minGrade: string }) => string | null;
-  /** Get chapter completion ratio (0-1) based on songs with any best score */
   getChapterCompletion: (chapterId: string) => number;
-  /** Check if a chapter is unlocked */
   isChapterUnlocked: (chapterId: string) => boolean;
-  /** Get total number of songs played (unique song+difficulty combos) */
   getTotalPlayed: () => number;
-  /** Get best grade across all plays */
   getBestGrade: () => string | null;
 }
 
@@ -62,6 +90,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   syncing: false,
   currentUserId: null,
   currentUsername: null,
+  settings: loadSettings(),
 
   setPhase: (phase) => set({ phase }),
   setCurrentSong: (songId, difficulty) => set({ currentSongId: songId, currentDifficulty: difficulty, score: 0, combo: 0, result: null }),
@@ -96,6 +125,15 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
   reset: () => set({ phase: 'loading', score: 0, combo: 0, result: null }),
   setCurrentUser: (userId, username) => set({ currentUserId: userId, currentUsername: username }),
+  updateSettings: (partial) => {
+    const newSettings = { ...get().settings, ...partial };
+    set({ settings: newSettings });
+    saveSettingsLocal(newSettings);
+  },
+  resetSettings: () => {
+    set({ settings: { ...DEFAULT_SETTINGS } });
+    saveSettingsLocal({ ...DEFAULT_SETTINGS });
+  },
 
   syncWithCloud: async (userId: string, username: string) => {
     if (!isSupabaseConfigured()) return;

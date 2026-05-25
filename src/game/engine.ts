@@ -43,6 +43,10 @@ export class GameEngine {
   private songBpm: number = 128;
   private songChordProgressions: number[][][] = [];
   private destroyed: boolean = false;
+  /** User audio offset in ms — shifts judgment time to compensate for latency */
+  private audioOffset: number = 0;
+  /** Note speed multiplier */
+  private noteSpeedMul: number = 1.0;
 
   // Track active touches/keys for hold/drag/flick detection
   private activeInputs: Map<number, { x: number; y: number; startX: number; startY: number; time: number }> = new Map();
@@ -206,13 +210,28 @@ export class GameEngine {
     this.songChordProgressions = progressions;
   }
 
+  /** Set audio offset for latency compensation (ms) */
+  setAudioOffset(offset: number) {
+    this.audioOffset = offset;
+  }
+
+  /** Set note speed multiplier */
+  setNoteSpeed(speed: number) {
+    this.noteSpeedMul = speed;
+  }
+
+  /** Set SFX volume (0-1) */
+  setSfxVolume(vol: number) {
+    this.audio.setSfxVolume(vol);
+  }
+
   private loop = () => {
     if (this.phase !== 'playing' || this.destroyed) return;
     const now = performance.now();
     const dt = now - this.lastTime;
     this.lastTime = now;
 
-    const time = this.timer.update() - this.startTime;
+    const time = this.timer.update() - this.startTime + this.audioOffset;
     this.update(time, dt);
     this.render(time, dt);
 
@@ -421,7 +440,7 @@ export class GameEngine {
         if (timeDiff > 350) continue;
 
         const noteAlongLine = note.data.positionX * (lineLen / 2);
-        const fallOffset = (note.data.time - time) / 1000 * 400 * speed;
+        const fallOffset = (note.data.time - time) / 1000 * 400 * speed * this.noteSpeedMul;
         const notePerpToLine = -fallOffset;
 
         const alongDist = Math.abs(alongLine - noteAlongLine);
@@ -545,7 +564,7 @@ export class GameEngine {
 
         // Check if EITHER the start position OR current position is near this note
         const noteAlongLine = note.data.positionX * (lineLen / 2);
-        const fallOffset = (note.data.time - time) / 1000 * 400 * speed;
+        const fallOffset = (note.data.time - time) / 1000 * 400 * speed * this.noteSpeedMul;
         const notePerpToLine = -fallOffset;
 
         // Transform note to screen coordinates

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play, Music, Trophy, Upload, Sparkles, LogIn, LogOut, User, BarChart3 } from 'lucide-react';
+import { Play, Music, Trophy, Upload, Sparkles, LogIn, LogOut, User, BarChart3, Settings } from 'lucide-react';
 import { useGameStore } from '@/store/gameStore';
 import { useAuth } from '@/lib/auth';
 
@@ -235,11 +235,23 @@ export default function Home() {
           </div>
         )}
 
-        {/* 导入谱面入口 */}
+        {/* 右下角按钮组 */}
         <div
           className="absolute bottom-10 right-10 flex items-center gap-3 transition-all duration-1000 ease-out"
           style={{ opacity: buttonsVisible ? 1 : 0 }}
         >
+          <button
+            onClick={() => navigate('/settings')}
+            className="flex items-center justify-center w-12 h-12 rounded-full transition-all duration-300 hover:scale-105 active:scale-95"
+            style={{
+              background: 'rgba(255,255,255,0.08)',
+              border: '1px solid rgba(255,255,255,0.15)',
+              color: 'rgba(255,255,255,0.6)',
+              minHeight: '44px',
+            }}
+          >
+            <Settings size={18} />
+          </button>
           <button
             onClick={() => navigate('/leaderboard')}
             className="flex items-center gap-3 px-6 py-3.5 rounded-full text-base transition-all duration-300 hover:scale-105 active:scale-95"
