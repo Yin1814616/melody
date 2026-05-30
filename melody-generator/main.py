@@ -75,7 +75,7 @@ async def generate_chart(
                 await f.write(chunk)
 
         # Analyze audio
-        analysis = analyze_audio(tmp_path)
+        analysis = analyze_audio(tmp_path, difficulty=difficulty)
 
         # Build chart
         chart = build_chart(

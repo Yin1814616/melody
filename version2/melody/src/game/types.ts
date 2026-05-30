@@ -132,6 +132,9 @@ export interface ChartData {
     difficulty: Difficulty;
     level: number;
     chartAuthor: string;
+    style?: { style: string; axis_a: number; axis_b: number; descriptors: Record<string, number> };
+    styleTimeline?: { start_sec: number; end_sec: number; style: string }[];
+    crossMarkers?: { time: number; positionX: number }[];
   };
   judgeLines: JudgeLineData[];
   audio?: string;

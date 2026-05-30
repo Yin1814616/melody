@@ -11,12 +11,13 @@ DIFFICULTY_THRESHOLD_PERCENTILE = {"EZ": 72, "HD": 58, "IN": 42, "AT": 26}
 
 DIFFICULTY_NOTE_WEIGHTS = {
     "EZ":  {"tap": 0.55, "hold": 0.20, "drag": 0.15, "flick": 0.10},
-    "HD":  {"tap": 0.45, "hold": 0.22, "drag": 0.18, "flick": 0.15},
-    "IN":  {"tap": 0.32, "hold": 0.22, "drag": 0.20, "flick": 0.26},
-    "AT":  {"tap": 0.22, "hold": 0.20, "drag": 0.20, "flick": 0.38},
+    "HD":  {"tap": 0.55, "hold": 0.05, "drag": 0.25, "flick": 0.15},
+    "IN":  {"tap": 0.55, "hold": 0.05, "drag": 0.25, "flick": 0.15},
+    "AT":  {"tap": 0.55, "hold": 0.05, "drag": 0.25, "flick": 0.15},
 }
 
 EZ_LANES = [-0.3, 0.0, 0.3]
+HD_LANES = [-0.35, -0.12, 0.12, 0.35]
 POSITIONS = [-0.6, -0.3, 0.0, 0.3, 0.6]
 LIFT_BUFFER_MS = 50
 
@@ -45,12 +46,11 @@ def _pick_note_type(difficulty: str, bass: float, mid: float, treble: float,
                     onset_mean: float = 0.0) -> str:
     weights = DIFFICULTY_NOTE_WEIGHTS[difficulty].copy()
 
-    # EZ: onset_strength drives the type hierarchy
-    # strong beat → flick, medium → tap, weak → hold/drag
-    if difficulty == "EZ" and onset_mean > 0:
+    # EZ/HD: onset_strength drives the type hierarchy
+    # strong beat → flick, medium/weak → tap
+    if difficulty in ("EZ", "HD", "IN", "AT") and onset_mean > 0:
         ratio = onset_strength / onset_mean
         if ratio >= 1.8:
-            # Very strong beat — flick
             weights["flick"] += 0.50
             weights["tap"]   -= 0.20
             weights["hold"]  -= 0.15
@@ -97,6 +97,8 @@ def _pick_note_type(difficulty: str, bass: float, mid: float, treble: float,
 
     for k in weights:
         weights[k] = max(0.0, weights[k])
+    if difficulty in ("HD", "IN", "AT"):
+        weights["hold"] = min(weights["hold"], 0.05)
     total = sum(weights.values())
     if total <= 0:
         return "tap"
@@ -142,12 +144,72 @@ def _remove_overlaps(notes: list[dict], allow_lane_blocking: bool = True) -> lis
     return result
 
 
-def _build_keyframes(bpm: float, difficulty: str, duration_ms: int) -> list:
+def _build_keyframes(bpm: float, difficulty: str, duration_ms: int,
+                     downbeat_times: list | None = None) -> list:
     kfs: list[dict] = []
 
     def kf(time, x, y, rotation, alpha=1.0, sx=1.0, sy=1.0, speed=1.0):
+        y = max(0.35, min(0.75, y))
         kfs.append({"time": time, "x": x, "y": y, "rotation": rotation,
                     "alpha": alpha, "scaleX": sx, "scaleY": sy, "speed": speed})
+
+    GAME_LEAD_IN_MS = 3000
+
+    # ── Downbeat-aligned keyframes ────────────────────────────────────────────
+    # If downbeat_times are provided, generate keyframes that snap to actual
+    # bar lines instead of using hardcoded time offsets.
+    if downbeat_times and len(downbeat_times) >= 2:
+        # Pose library per difficulty: (x, y, rotation)
+        poses = {
+            "EZ": [
+                (0.5, 0.65, 0), (0.4, 0.62, 8), (0.5, 0.65, 0),
+                (0.6, 0.62, -8), (0.5, 0.65, 0),
+            ],
+            "HD": [
+                (0.5, 0.65, 0), (0.3, 0.65, 15), (0.7, 0.55, -20),
+                (0.5, 0.55, 0), (0.35, 0.55, 18), (0.6, 0.65, -12),
+                (0.5, 0.65, 0),
+            ],
+            "IN": [
+                (0.5, 0.65, 0), (0.25, 0.55, 25), (0.75, 0.50, -30),
+                (0.5, 0.40, 0), (0.3, 0.65, 20), (0.7, 0.55, -25),
+                (0.5, 0.65, 0),
+            ],
+            "AT": [
+                (0.5, 0.65, 0), (0.2, 0.50, 35), (0.8, 0.40, -40),
+                (0.5, 0.55, 0), (0.25, 0.65, 30), (0.75, 0.45, -35),
+                (0.4, 0.55, 20), (0.6, 0.65, -15), (0.5, 0.65, 0),
+            ],
+        }
+        pose_list = poses.get(difficulty, poses["HD"])
+        # How many downbeats to hold each pose (varies by difficulty)
+        bars_per_pose = {"EZ": 8, "HD": 6, "AT": 4}.get(difficulty, 5)
+        transition_ms = int(60000.0 / bpm * 2)  # 2-beat transition
+
+        # Always start at rest pose
+        kf(0, 0.5, 0.65, 0)
+
+        pose_idx = 0
+        prev_db_ms = None
+        for db_sec in downbeat_times:
+            db_ms = int(db_sec * 1000) - GAME_LEAD_IN_MS
+            if db_ms < 0:
+                continue
+            db_num = downbeat_times.index(db_sec)
+            if db_num % bars_per_pose == 0:
+                # Transition: hold previous pose until now, then move to next
+                if prev_db_ms is not None:
+                    px, py, pr = pose_list[pose_idx % len(pose_list)]
+                    kf(prev_db_ms, px, py, pr)
+                pose_idx += 1
+                px, py, pr = pose_list[pose_idx % len(pose_list)]
+                kf(min(db_ms + transition_ms, duration_ms - 1000), px, py, pr)
+                prev_db_ms = db_ms + transition_ms
+
+        kf(duration_ms, 0.5, 0.65, 0)
+        return kfs
+
+    # ── Fallback: original hardcoded keyframes ────────────────────────────────
 
     d = duration_ms
     if difficulty == "EZ":
@@ -220,7 +282,8 @@ def build_chart(
     bpm: float           = analysis["bpm"]
     duration_ms: int     = analysis["duration_ms"]
     beat_grid: list      = analysis["beat_grid"]
-    beat_times: list     = analysis.get("beat_times", beat_grid)  # raw beats, no subdivision
+    beat_times: list     = analysis.get("beat_times", beat_grid)
+    downbeat_times: list = analysis.get("downbeat_times", [])
     gf: dict             = analysis["grid_features"]
     segment_energy: list = analysis.get("segment_energy", [])
 
@@ -269,9 +332,9 @@ def build_chart(
     # Minimum gap: half a beat between consecutive notes on the same line
     min_gap_ms = beat_interval_ms * 0.5
 
-    # For EZ: iterate directly over raw beat_times (no subdivision midpoints).
+    # For EZ/HD/IN: iterate directly over raw beat_times (one note per beat).
     # For other difficulties: iterate over the full beat_grid (8th-note resolution).
-    if difficulty == "EZ" and not tap_only:
+    if difficulty in ("EZ", "HD", "IN", "AT") and not tap_only:
         iter_times = list(beat_times)
     else:
         iter_times = list(beat_grid)
@@ -284,8 +347,13 @@ def build_chart(
     ez_type_lane: dict[str, float] = {}
     downbeat_count: int = 0
     last_lane_change_db: dict[str, int] = {}
-    # beat_time (rounded) → positionX for consecutive drag sequences
     drag_sequence: dict[float, float] = {}
+
+    # HD/IN/AT: pre-assign each note type to a distinct lane so all 4 lanes are used
+    if difficulty in ("HD", "IN", "AT"):
+        for idx, nt in enumerate(["tap", "hold", "drag", "flick"]):
+            ez_type_lane[nt] = HD_LANES[idx]
+            last_lane_change_db[nt] = 0
 
     for t in iter_times:
         if t < lead_in_sec or t > end_sec:
@@ -299,7 +367,7 @@ def build_chart(
         if tap_only:
             if not is_onset_arr[i]:
                 continue
-        elif difficulty != "EZ":
+        elif difficulty not in ("EZ", "HD", "IN", "AT"):
             seg_mult = _segment_density_multiplier(t, segment_energy, global_seg_energy)
             effective_threshold = base_threshold / max(0.1, seg_mult)
             if is_db:
@@ -310,11 +378,11 @@ def build_chart(
         note_ms = t * 1000.0 - GAME_LEAD_IN_MS
         if note_ms < 0:
             continue
-        if difficulty != "EZ" and note_ms - last_note_ms < min_gap_ms:
+        if difficulty not in ("EZ", "HD", "IN", "AT") and note_ms - last_note_ms < min_gap_ms:
             continue
         last_note_ms = note_ms
 
-        # ── Drag sequence: beat pre-assigned as part of a converted hold ─────
+        # ── Drag sequence: beat pre-assigned as part of a converted hold (EZ only) ─
         t_key = round(t, 6)
         if difficulty == "EZ" and not tap_only and t_key in drag_sequence:
             seq_pos = drag_sequence.pop(t_key)
@@ -337,47 +405,46 @@ def build_chart(
                 onset_strength[i], onset_mean,
             )
 
-        # ── EZ lane assignment ────────────────────────────────────────────────
-        if difficulty == "EZ" and not tap_only:
+        # ── EZ / HD lane assignment ───────────────────────────────────────────
+        if difficulty in ("EZ", "HD", "IN", "AT") and not tap_only:
+            lanes = EZ_LANES if difficulty == "EZ" else HD_LANES
             active_holds = [(end, pos) for end, pos in active_holds if end > note_ms]
             blocked_lanes = {pos for _, pos in active_holds}
 
-            # Lane change allowed only every 4 downbeats
+            # EZ/HD: each note_type locks to its own lane, changes every 4 downbeats
+            lock_key = note_type
+
             can_change = (
                 is_db and
-                downbeat_count - last_lane_change_db.get(note_type, -4) >= 4
+                downbeat_count - last_lane_change_db.get(lock_key, -4) >= 4
             )
             if can_change:
-                ideal = _centroid_to_position(centroid_at_grid[i])
-                ideal_ez = min(EZ_LANES, key=lambda p: abs(p - ideal))
-                free_lanes = [p for p in EZ_LANES if p not in blocked_lanes]
-                if free_lanes:
-                    new_lane = (ideal_ez if ideal_ez not in blocked_lanes
-                                else min(free_lanes, key=lambda p: abs(p - ideal_ez)))
-                    ez_type_lane[note_type] = new_lane
-                    last_lane_change_db[note_type] = downbeat_count
-                elif note_type not in ez_type_lane:
-                    ez_type_lane[note_type] = EZ_LANES[len(ez_type_lane) % len(EZ_LANES)]
-                    last_lane_change_db[note_type] = downbeat_count
+                # Pick a lane that is different from the current one
+                current = ez_type_lane.get(lock_key)
+                other_lanes = [p for p in lanes if p != current and p not in blocked_lanes]
+                if not other_lanes:
+                    other_lanes = [p for p in lanes if p != current]
+                if other_lanes:
+                    ez_type_lane[lock_key] = random.choice(other_lanes)
+                    last_lane_change_db[lock_key] = downbeat_count
 
-            if note_type not in ez_type_lane:
-                ideal = _centroid_to_position(centroid_at_grid[i])
-                ideal_ez = min(EZ_LANES, key=lambda p: abs(p - ideal))
-                free_lanes = [p for p in EZ_LANES if p not in blocked_lanes]
-                ez_type_lane[note_type] = (
-                    ideal_ez if ideal_ez not in blocked_lanes
-                    else (min(free_lanes, key=lambda p: abs(p - ideal_ez)) if free_lanes else ideal_ez)
-                )
-                last_lane_change_db[note_type] = downbeat_count
+            if lock_key not in ez_type_lane:
+                other_used = set(ez_type_lane.values())
+                free = [p for p in lanes if p not in other_used and p not in blocked_lanes]
+                if not free:
+                    free = [p for p in lanes if p not in other_used]
+                if not free:
+                    free = lanes
+                ez_type_lane[lock_key] = free[len(ez_type_lane) % len(free)]
+                last_lane_change_db[lock_key] = downbeat_count
 
-            pos_x = ez_type_lane[note_type]
+            pos_x = ez_type_lane[lock_key]
             if pos_x in blocked_lanes:
-                free_lanes = [p for p in EZ_LANES if p not in blocked_lanes]
+                free_lanes = [p for p in lanes if p not in blocked_lanes]
                 if free_lanes:
                     pos_x = min(free_lanes, key=lambda p: abs(p - pos_x))
                 else:
-                    # All lanes blocked by holds — use a non-blocking type
-                    note_type = "tap" if random.random() > 0.4 else "drag"
+                    note_type = "tap"
         else:
             pos_x = _centroid_to_position(centroid_at_grid[i])
 
@@ -392,14 +459,12 @@ def build_chart(
                 hold_time = _estimate_hold_duration(
                     i, rms_at_grid, beat_grid, beat_interval_sec)
                 if difficulty == "EZ" and random.random() < 0.40:
-                    # Convert hold to consecutive drag sequence
                     note["type"] = "drag"
                     note["holdTime"] = max(int(beat_interval_ms * 0.5), hold_time // 2)
                     hold_end_sec = t + hold_time / 1000.0
                     for future_t in iter_times:
                         if future_t > t and future_t <= hold_end_sec + beat_interval_sec * 0.1:
                             drag_sequence[round(future_t, 6)] = pos_x
-                    # Drags don't block lanes — no active_holds entry
                 else:
                     note["holdTime"] = hold_time
                     if difficulty == "EZ":
@@ -414,38 +479,132 @@ def build_chart(
 
         notes.append(note)
 
-    # Simultaneous notes for HD/IN/AT (skipped in tap_only mode)
-    extra_notes: list[dict] = []
-    if not tap_only and difficulty in ("HD", "IN", "AT"):
-        sim_prob = {"HD": 0.28, "IN": 0.45, "AT": 0.60}[difficulty]
-        for note in notes:
-            if random.random() >= sim_prob:
+    chorus = analysis.get("chorus", {})
+    chorus_start_ms = chorus.get("start_sec", -1) * 1000 - GAME_LEAD_IN_MS if chorus else -1
+    chorus_end_ms   = chorus.get("end_sec",   -1) * 1000 - GAME_LEAD_IN_MS if chorus else -1
+    has_chorus = difficulty == "AT" and chorus_start_ms >= 0
+
+    # IN/AT: add a half-beat echo for strong tap/drag notes (top 50% onset strength)
+    extra_notes: list[dict] = []       # goes to judge line 0
+    chorus_notes: list[dict] = []      # goes to judge line 1 (AT chorus only)
+    if not tap_only and difficulty in ("IN", "AT"):
+        tap_notes   = [n for n in notes if n["type"] == "tap"]
+        drag_notes  = [n for n in notes if n["type"] == "drag"]
+
+        def onset_for(note_ms_val: float) -> float:
+            t_sec = (note_ms_val + GAME_LEAD_IN_MS) / 1000.0
+            idx = int(np.argmin(np.abs(beat_grid_arr - t_sec)))
+            return onset_strength[idx]
+
+        half_beat_ms = int(beat_interval_ms * 0.5)
+
+        for group in (tap_notes, drag_notes):
+            if not group:
                 continue
-            other_pos = [p for p in POSITIONS if abs(p - note["positionX"]) >= 0.25]
-            if not other_pos:
-                continue
-            pos2 = random.choice(other_pos)
-            r = random.random()
-            type2 = "tap" if r < 0.55 else ("drag" if r < 0.78 else "flick")
-            n2: dict[str, Any] = {"type": type2, "time": note["time"], "positionX": pos2}
-            if type2 == "drag":
-                n2["holdTime"] = int(beat_interval_ms * 0.5)
-            elif type2 == "flick":
-                n2["direction"] = 1 if random.random() > 0.5 else -1
-            extra_notes.append(n2)
+            strengths = [onset_for(n["time"]) for n in group]
+            threshold = float(np.percentile(strengths, 50))
+            for note, strength in zip(group, strengths):
+                if strength < threshold:
+                    continue
+                echo_time = note["time"] + half_beat_ms
+                used_pos = note["positionX"]
+                echo: dict[str, Any] = {
+                    "type": note["type"],
+                    "time": echo_time,
+                    "positionX": used_pos,
+                }
+                if note["type"] == "drag":
+                    echo["holdTime"] = note.get("holdTime", half_beat_ms)
+                # AT chorus: route echo to second judge line
+                if has_chorus and chorus_start_ms <= echo_time <= chorus_end_ms:
+                    chorus_notes.append(echo)
+                else:
+                    extra_notes.append(echo)
 
     all_notes = _remove_overlaps(
         sorted(notes + extra_notes, key=lambda n: n["time"]),
-        allow_lane_blocking=(difficulty != "EZ"),
+        allow_lane_blocking=False,
     )
 
-    kf_main = _build_keyframes(bpm, difficulty, duration_ms)
+    kf_main = _build_keyframes(bpm, difficulty, duration_ms, downbeat_times)
     judge_lines: list[dict] = [{"id": 0, "keyframes": kf_main, "notes": all_notes}]
 
-    if not tap_only and difficulty in ("HD", "IN", "AT"):
-        kf2 = _build_second_line_keyframes(bpm, difficulty, duration_ms)
-        notes2 = [n for i, n in enumerate(all_notes) if i % 3 == 0]
-        judge_lines.append({"id": 1, "keyframes": kf2, "notes": notes2})
+    # AT: second judge line appears during chorus, symmetric to first line
+    if has_chorus and not tap_only:
+        # Build keyframes for second line: mirror of first line about screen center (0.5, 0.5)
+        # x → 1-x, y → 1-y, rotation → rotation + 180; alpha=0 outside chorus
+        fade_ms = int(beat_interval_ms * 2)   # 2-beat fade in/out
+        kf2: list[dict] = []
+        for kf in kf_main:
+            t = kf["time"]
+            in_chorus = chorus_start_ms <= t <= chorus_end_ms
+            near_start = chorus_start_ms - fade_ms <= t <= chorus_start_ms
+            near_end   = chorus_end_ms   <= t <= chorus_end_ms + fade_ms
+            if near_start:
+                alpha = (t - (chorus_start_ms - fade_ms)) / fade_ms
+            elif near_end:
+                alpha = 1.0 - (t - chorus_end_ms) / fade_ms
+            elif in_chorus:
+                alpha = 1.0
+            else:
+                alpha = 0.0
+            alpha = max(0.0, min(1.0, alpha))
+            kf2.append({
+                "time":     t,
+                "x":        round(1.0 - kf["x"], 4),
+                "y":        round(1.0 - kf["y"], 4),
+                "rotation": kf["rotation"] + 180,
+                "alpha":    round(alpha, 3),
+                "scaleX":   kf.get("scaleX", 1.0),
+                "scaleY":   kf.get("scaleY", 1.0),
+                "speed":    kf.get("speed", 1.0),
+            })
+        # Add boundary keyframes at chorus edges for clean fade
+        def insert_kf(kfs, t, base_kf, alpha):
+            entry = {**base_kf, "time": t,
+                     "x": round(1.0 - base_kf["x"], 4),
+                     "y": round(1.0 - base_kf["y"], 4),
+                     "rotation": base_kf["rotation"] + 180,
+                     "alpha": round(alpha, 3)}
+            kfs.append(entry)
+            kfs.sort(key=lambda k: k["time"])
+
+        # Find the main keyframe active at chorus boundaries
+        def active_kf(t):
+            prev = kf_main[0]
+            for k in kf_main:
+                if k["time"] <= t:
+                    prev = k
+            return prev
+
+        insert_kf(kf2, int(chorus_start_ms - fade_ms), active_kf(chorus_start_ms - fade_ms), 0.0)
+        insert_kf(kf2, int(chorus_start_ms),            active_kf(chorus_start_ms),            1.0)
+        insert_kf(kf2, int(chorus_end_ms),              active_kf(chorus_end_ms),              1.0)
+        insert_kf(kf2, int(chorus_end_ms + fade_ms),    active_kf(chorus_end_ms + fade_ms),    0.0)
+        kf2.sort(key=lambda k: k["time"])
+
+        # Chorus notes use a dedicated lane (positionX = 0.0, center of second line)
+        for n in chorus_notes:
+            n["positionX"] = 0.0
+        judge_lines.append({"id": 1, "keyframes": kf2, "notes": chorus_notes})
+
+    # ── Cross markers: top 20% onset-strength notes on judge line 0 ──────────
+    # These are the "heavy beat" notes that get the crossing decorative lines.
+    all_line0_notes = [n for n in all_notes]
+    if all_line0_notes:
+        strengths = []
+        for n in all_line0_notes:
+            t_sec = (n["time"] + GAME_LEAD_IN_MS) / 1000.0
+            idx = int(np.argmin(np.abs(beat_grid_arr - t_sec)))
+            strengths.append(onset_strength[idx])
+        threshold = float(np.percentile(strengths, 80))
+        cross_markers = [
+            {"time": n["time"], "positionX": n["positionX"]}
+            for n, s in zip(all_line0_notes, strengths)
+            if s >= threshold
+        ]
+    else:
+        cross_markers = []
 
     return {
         "meta": {
@@ -454,7 +613,10 @@ def build_chart(
             "bpm":         round(bpm, 2),
             "difficulty":  difficulty,
             "level":       level,
-            "chartAuthor": "AutoGen",
+            "chartAuthor":   "AutoGen",
+            "style":         analysis.get("style", {}),
+            "styleTimeline": analysis.get("style_timeline", []),
+            "crossMarkers":  cross_markers,
         },
         "judgeLines": judge_lines,
     }

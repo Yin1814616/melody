@@ -42,6 +42,16 @@ export function judgeByType(noteType: NoteType, timeOffset: number): JudgeResult
 }
 
 /**
+ * Check if a note should be auto-missed.
+ */
+export function checkMiss(noteTime: number, currentTime: number, noteType: NoteType): boolean {
+  const window = (noteType === 'flick' || noteType === 'drag')
+    ? FLICK_DRAG_WINDOW
+    : GOOD_WINDOW;
+  return currentTime - noteTime > window;
+}
+
+/**
  * Score weight for each judgment.
  * Each note contributes up to 1 point. Total score = (points / totalNotes) * 1000000
  */
@@ -100,14 +110,4 @@ export function calculateGrade(score: number, counts?: Record<JudgeResult, numbe
 
   // F: 0~699999
   return 'F';
-}
-
-/**
- * Check if a note should be auto-missed.
- */
-export function checkMiss(noteTime: number, currentTime: number, noteType: NoteType): boolean {
-  const window = (noteType === 'flick' || noteType === 'drag')
-    ? FLICK_DRAG_WINDOW
-    : GOOD_WINDOW;
-  return currentTime - noteTime > window;
 }

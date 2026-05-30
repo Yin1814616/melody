@@ -51,7 +51,7 @@ export class GameEngine {
   // Track active touches/keys for hold/drag/flick detection
   private activeInputs: Map<number, { x: number; y: number; startX: number; startY: number; time: number }> = new Map();
   private narrativeEvents: import('@/game/types').NarrativeEvent[] = [];
-  private lastBeatTime: number = 0;
+  private lastBeatTime: number = -Infinity;
   private beatPulseIntensity: number = 0;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -204,6 +204,21 @@ export class GameEngine {
     this.renderer.setBackgroundImage(url);
   }
 
+  /** Set musical style for decorative ghost lines */
+  setStyle(style: string) {
+    this.renderer.setStyle(style);
+  }
+
+  /** Set style timeline for per-segment ghost line switching */
+  setStyleTimeline(timeline: { start_sec: number; end_sec: number; style: string }[]) {
+    this.renderer.setStyleTimeline(timeline);
+  }
+
+  /** Set cross markers for heavy-beat notes */
+  setCrossMarkers(markers: { time: number; positionX: number }[]) {
+    this.renderer.setCrossMarkers(markers);
+  }
+
   /** Set chord progression data so hit sounds harmonize with BGM */
   setChordData(bpm: number, progressions: number[][][]) {
     this.songBpm = bpm;
@@ -265,19 +280,19 @@ export class GameEngine {
         switch (note.data.type) {
           case 'tap':
           case 'flick':
-            // Simple notes: auto-miss if past window
             if (!note.judged && checkMiss(note.data.time, time, note.data.type)) {
               note.judged = true;
               this.addJudgment('miss', note, jl.state, time);
+              this.renderer.triggerCrossMarker(note.data.time, false);
             }
             break;
 
           case 'hold':
-            // Hold: miss head if never clicked
             if (!note.holdHeadJudged && checkMiss(note.data.time, time, 'hold')) {
               note.holdHeadJudged = true;
               note.judged = true;
               this.addJudgment('miss', note, jl.state, time);
+              this.renderer.triggerCrossMarker(note.data.time, false);
             }
             // Hold: auto-complete tail if still held when duration ends
             if (note.holdActive && !note.holdTailJudged) {
@@ -498,6 +513,7 @@ export class GameEngine {
         if (result) {
           note.judged = true;
           this.addJudgment(result, note, jl.state, time);
+          this.renderer.triggerCrossMarker(note.data.time, true);
         }
         break;
       }
@@ -509,15 +525,13 @@ export class GameEngine {
             note.holdHeadJudged = true;
             note.holdActive = true;
             this.addJudgment(result, note, jl.state, time);
+            this.renderer.triggerCrossMarker(note.data.time, true);
           }
         }
         break;
       }
 
       case 'flick': {
-        // Flick notes are NOT judged on 'down' — they require a slide gesture.
-        // Judgment happens in checkFlickTrigger when a slide is detected.
-        // If a player just taps without sliding, the note will auto-miss.
         break;
       }
 
@@ -843,18 +857,13 @@ export class GameEngine {
   private updateBeatPulse(time: number) {
     if (this.songBpm <= 0) return;
     const beatInterval = 60000 / this.songBpm;
-    const beatPhase = (time % beatInterval) / beatInterval;
-
-    // Detect beat onset (when phase wraps around)
-    if (beatPhase < 0.1 && time - this.lastBeatTime > beatInterval * 0.5) {
-      this.lastBeatTime = time;
-      // Trigger subtle pulse on main judge lines
-      for (const jl of this.judgeLines) {
-        if (!jl.state.isAuxiliary) {
-          // The pulse is handled in the renderer via time-based animation
-          // Here we just track the beat for event timing
-        }
+    if (time - this.lastBeatTime >= beatInterval) {
+      this.lastBeatTime += beatInterval;
+      // Catch up if multiple beats were missed
+      if (time - this.lastBeatTime >= beatInterval) {
+        this.lastBeatTime = time;
       }
+      this.beatPulseIntensity = 1.0;
     }
   }
 

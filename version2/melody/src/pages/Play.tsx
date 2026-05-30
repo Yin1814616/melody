@@ -76,6 +76,17 @@ export default function Play() {
         const chords = CHORD_PROGRESSIONS[effectiveSongId] ?? CHORD_PROGRESSIONS['neon-pulse'];
         engine.setChordData(bpm, chords);
 
+        // Set musical style for decorative ghost lines
+        if (chart.meta.style?.style) {
+          engine.setStyle(chart.meta.style.style);
+        }
+        if (chart.meta.styleTimeline?.length) {
+          engine.setStyleTimeline(chart.meta.styleTimeline);
+        }
+        if (chart.meta.crossMarkers?.length) {
+          engine.setCrossMarkers(chart.meta.crossMarkers);
+        }
+
         // Load audio — custom song uses uploaded blob URL, others use generated/MP3
         let audioBuffer: AudioBuffer;
         if (songId === 'custom') {

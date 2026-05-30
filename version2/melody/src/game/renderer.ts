@@ -30,6 +30,154 @@ export class Renderer {
   private screenFlashColor: string = '#00e5ff';
   private time: number = 0;
   private beatPulse: number = 0;
+  private beatKick: number = 0;
+  private lastBeatPulse: number = 0;
+  private styleTimeline: { start_sec: number; end_sec: number; style: string }[] = [];
+  private currentStyle: string = 'pop';
+
+  // Cross markers — two crossing lines behind heavy-beat notes
+  private crossMarkers: {
+    time: number;       // game time ms
+    positionX: number;  // note lane position
+    state: 'pending' | 'hit' | 'miss';
+    hitTime: number;    // when hit/miss was triggered
+    alpha: number;      // current alpha (for miss fade)
+  }[] = [];
+
+  // Decorative ghost lines — semi-transparent lines that move independently
+  private ghostLines: {
+    // Motion parameters: position/rotation driven by sum of sinusoids
+    xPhase: number; xFreq: number; xAmp: number; xBase: number;
+    yPhase: number; yFreq: number; yAmp: number; yBase: number;
+    rPhase: number; rFreq: number; rAmp: number; rBase: number;
+    // Visual
+    alpha: number; color: string;
+  }[] = [];
+
+  private initGhostLines(style: string = 'pop') {
+    // Each style has a distinct visual character:
+    // electronic : fast, symmetric, high-rotation — Lissajous figures
+    // rock        : aggressive diagonal sweeps, high amplitude
+    // pop         : smooth circular orbits, balanced
+    // ballad      : slow gentle arcs, low rotation
+    // classical   : slow, wide, low rotation — elegant sweeps
+    type GhostLineCfg = {
+      xBase: number; xAmp: number; xFreq: number; xPhase: number;
+      yBase: number; yAmp: number; yFreq: number; yPhase: number;
+      rBase: number; rAmp: number; rFreq: number; rPhase: number;
+      alpha: number; color: string;
+    };
+    const presets: Record<string, GhostLineCfg[]> = {
+      electronic: [
+        // Fast symmetric Lissajous — freq ratio 2:3
+        { xBase:0.5, xAmp:0.32, xFreq:0.00060, xPhase:0.0,
+          yBase:0.5, yAmp:0.22, yFreq:0.00040, yPhase:0.0,
+          rBase:0,   rAmp:45,   rFreq:0.00050, rPhase:0.0,
+          alpha:0.14, color:'120,220,255' },
+        // Counter-phase — forms figure-8
+        { xBase:0.5, xAmp:0.28, xFreq:0.00060, xPhase:Math.PI,
+          yBase:0.5, yAmp:0.20, yFreq:0.00040, yPhase:Math.PI/2,
+          rBase:90,  rAmp:45,   rFreq:0.00050, rPhase:Math.PI,
+          alpha:0.10, color:'200,100,255' },
+        // Slow background sweep
+        { xBase:0.5, xAmp:0.15, xFreq:0.00020, xPhase:1.0,
+          yBase:0.5, yAmp:0.10, yFreq:0.00015, yPhase:2.0,
+          rBase:0,   rAmp:20,   rFreq:0.00018, rPhase:0.5,
+          alpha:0.07, color:'255,255,255' },
+        // High-freq shimmer
+        { xBase:0.5, xAmp:0.08, xFreq:0.00120, xPhase:3.0,
+          yBase:0.5, yAmp:0.06, yFreq:0.00090, yPhase:1.5,
+          rBase:45,  rAmp:30,   rFreq:0.00100, rPhase:2.0,
+          alpha:0.08, color:'0,255,200' },
+      ],
+      rock: [
+        // Aggressive diagonal sweep
+        { xBase:0.5, xAmp:0.38, xFreq:0.00030, xPhase:0.0,
+          yBase:0.5, yAmp:0.12, yFreq:0.00022, yPhase:0.8,
+          rBase:20,  rAmp:50,   rFreq:0.00028, rPhase:0.3,
+          alpha:0.13, color:'255,80,80' },
+        { xBase:0.5, xAmp:0.30, xFreq:0.00035, xPhase:Math.PI,
+          yBase:0.5, yAmp:0.15, yFreq:0.00025, yPhase:2.0,
+          rBase:-20, rAmp:50,   rFreq:0.00028, rPhase:Math.PI,
+          alpha:0.10, color:'255,160,40' },
+        { xBase:0.5, xAmp:0.20, xFreq:0.00018, xPhase:1.5,
+          yBase:0.5, yAmp:0.18, yFreq:0.00014, yPhase:0.5,
+          rBase:0,   rAmp:25,   rFreq:0.00016, rPhase:1.0,
+          alpha:0.07, color:'255,255,255' },
+      ],
+      pop: [
+        // Smooth circular orbit
+        { xBase:0.5, xAmp:0.28, xFreq:0.00022, xPhase:0.0,
+          yBase:0.5, yAmp:0.18, yFreq:0.00022, yPhase:Math.PI/2,
+          rBase:0,   rAmp:25,   rFreq:0.00020, rPhase:0.5,
+          alpha:0.11, color:'255,200,220' },
+        { xBase:0.5, xAmp:0.20, xFreq:0.00018, xPhase:2.0,
+          yBase:0.5, yAmp:0.15, yFreq:0.00018, yPhase:2.0+Math.PI/2,
+          rBase:0,   rAmp:20,   rFreq:0.00016, rPhase:2.5,
+          alpha:0.08, color:'180,220,255' },
+        { xBase:0.5, xAmp:0.12, xFreq:0.00035, xPhase:4.0,
+          yBase:0.5, yAmp:0.10, yFreq:0.00028, yPhase:1.0,
+          rBase:0,   rAmp:15,   rFreq:0.00030, rPhase:3.0,
+          alpha:0.07, color:'255,255,200' },
+        { xBase:0.5, xAmp:0.22, xFreq:0.00014, xPhase:1.0,
+          yBase:0.5, yAmp:0.14, yFreq:0.00011, yPhase:3.5,
+          rBase:0,   rAmp:-20,  rFreq:0.00013, rPhase:0.8,
+          alpha:0.06, color:'220,180,255' },
+      ],
+      ballad: [
+        // Slow gentle arcs
+        { xBase:0.5, xAmp:0.25, xFreq:0.00010, xPhase:0.0,
+          yBase:0.5, yAmp:0.15, yFreq:0.00008, yPhase:1.2,
+          rBase:0,   rAmp:12,   rFreq:0.00009, rPhase:0.5,
+          alpha:0.10, color:'200,230,255' },
+        { xBase:0.5, xAmp:0.18, xFreq:0.00013, xPhase:2.5,
+          yBase:0.5, yAmp:0.12, yFreq:0.00010, yPhase:0.3,
+          rBase:5,   rAmp:10,   rFreq:0.00011, rPhase:3.0,
+          alpha:0.08, color:'255,220,240' },
+        { xBase:0.5, xAmp:0.10, xFreq:0.00018, xPhase:4.0,
+          yBase:0.5, yAmp:0.08, yFreq:0.00014, yPhase:1.8,
+          rBase:-5,  rAmp:8,    rFreq:0.00015, rPhase:2.2,
+          alpha:0.06, color:'255,255,255' },
+      ],
+      classical: [
+        // Wide elegant sweeps, very slow
+        { xBase:0.5, xAmp:0.35, xFreq:0.00008, xPhase:0.0,
+          yBase:0.5, yAmp:0.20, yFreq:0.00006, yPhase:1.5,
+          rBase:0,   rAmp:18,   rFreq:0.00007, rPhase:0.3,
+          alpha:0.10, color:'255,240,200' },
+        { xBase:0.5, xAmp:0.28, xFreq:0.00010, xPhase:3.0,
+          yBase:0.5, yAmp:0.16, yFreq:0.00008, yPhase:0.5,
+          rBase:0,   rAmp:-15,  rFreq:0.00009, rPhase:1.5,
+          alpha:0.08, color:'220,240,255' },
+        { xBase:0.5, xAmp:0.15, xFreq:0.00012, xPhase:1.5,
+          yBase:0.5, yAmp:0.10, yFreq:0.00009, yPhase:3.0,
+          rBase:0,   rAmp:10,   rFreq:0.00010, rPhase:2.0,
+          alpha:0.06, color:'255,255,240' },
+      ],
+    };
+    this.ghostLines = presets[style] ?? presets['pop'];
+  }
+
+  setStyle(style: string) {
+    this.initGhostLines(style);
+  }
+
+  setStyleTimeline(timeline: { start_sec: number; end_sec: number; style: string }[]) {
+    this.styleTimeline = timeline;
+  }
+
+  setCrossMarkers(markers: { time: number; positionX: number }[]) {
+    this.crossMarkers = markers.map(m => ({
+      ...m, state: 'pending' as const, hitTime: 0, alpha: 1.0,
+    }));
+  }
+
+  triggerCrossMarker(noteTime: number, hit: boolean) {
+    const m = this.crossMarkers.find(c => c.time === noteTime && c.state === 'pending');
+    if (!m) return;
+    m.state = hit ? 'hit' : 'miss';
+    m.hitTime = this.time;
+  }
 
   // Auxiliary grid line system
   private gridVisible: boolean = false;
@@ -51,10 +199,11 @@ export class Renderer {
     this.ctx = ctx;
     this.particles = new ParticleSystem();
     this.initBgParticles();
+    this.initGhostLines('pop');
   }
 
   private initBgParticles() {
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 0; i++) {
       this.bgParticles.push({
         x: Math.random(),
         y: Math.random(),
@@ -185,6 +334,23 @@ export class Renderer {
   ) {
     this.time = time;
     this.beatPulse = beatPulse;
+    // Detect beat rising edge → trigger kick
+    if (beatPulse > 0.8 && this.lastBeatPulse <= 0.8) {
+      this.beatKick = 1.0;
+    }
+    this.lastBeatPulse = beatPulse;
+    this.beatKick *= 0.88;
+
+    // Style timeline: switch ghost line preset when segment changes
+    if (this.styleTimeline.length > 0) {
+      const timeSec = (time + 3000) / 1000; // convert game time → audio time
+      const entry = this.styleTimeline.find(e => timeSec >= e.start_sec && timeSec < e.end_sec)
+                 ?? this.styleTimeline[this.styleTimeline.length - 1];
+      if (entry.style !== this.currentStyle) {
+        this.currentStyle = entry.style;
+        this.initGhostLines(entry.style);
+      }
+    }
     const ctx = this.ctx;
     const w = this.width;
     const h = this.height;
@@ -211,6 +377,17 @@ export class Renderer {
       ctx.fillRect(0, 0, w, h);
     }
 
+    // Beat flash — subtle radial brightness from center
+    if (this.beatPulse > 0.05) {
+      const p = this.beatPulse;
+      const flashGrad = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.7);
+      flashGrad.addColorStop(0,   `rgba(255, 255, 255, ${(p * 0.05).toFixed(3)})`);
+      flashGrad.addColorStop(0.5, `rgba(200, 220, 255, ${(p * 0.03).toFixed(3)})`);
+      flashGrad.addColorStop(1,   'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = flashGrad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
     // Vignette (lighter)
     const vignette = ctx.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.8);
     vignette.addColorStop(0, 'rgba(0,0,0,0)');
@@ -220,6 +397,9 @@ export class Renderer {
 
     // Background particles
     this.renderBgParticles(dt);
+
+    // Decorative ghost lines
+    this.renderGhostLines(time);
 
     // Progress bar — anime style, more visible
     const barH = 4;
@@ -289,6 +469,159 @@ export class Renderer {
       ctx.beginPath();
       ctx.arc(p.x * this.width, p.y * this.height, p.size, 0, Math.PI * 2);
       ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  private renderGhostLines(time: number) {
+    const ctx = this.ctx;
+    const w = this.width;
+    const h = this.height;
+    const lineLen = Math.max(w, h) * 1.4;
+    const pulse = this.beatPulse;
+    const kick = this.beatKick;
+
+    for (let idx = 0; idx < this.ghostLines.length; idx++) {
+      const gl = this.ghostLines[idx];
+      // Run at 4× speed so motion is clearly visible within a few seconds
+      const t = time * 4;
+      const x   = (gl.xBase + gl.xAmp * Math.sin(t * gl.xFreq + gl.xPhase)) * w;
+      const y   = (gl.yBase + gl.yAmp * Math.sin(t * gl.yFreq + gl.yPhase)) * h;
+      // Beat kick: each line gets a different kick direction (alternating ±)
+      const kickRot = kick * 30 * (idx % 2 === 0 ? 1 : -1);
+      const rot = ((gl.rBase + gl.rAmp * Math.sin(t * gl.rFreq + gl.rPhase)) + kickRot) * Math.PI / 180;
+      const baseAlpha = gl.alpha * (1 + pulse * 0.6 + kick * 0.8);
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = Math.min(0.40, baseAlpha);
+      ctx.shadowColor = `rgba(${gl.color}, 0.8)`;
+      ctx.shadowBlur = 10 + kick * 14;
+
+      const grad = ctx.createLinearGradient(-lineLen / 2, 0, lineLen / 2, 0);
+      grad.addColorStop(0,    `rgba(${gl.color}, 0)`);
+      grad.addColorStop(0.12, `rgba(${gl.color}, 1)`);
+      grad.addColorStop(0.5,  `rgba(${gl.color}, 1)`);
+      grad.addColorStop(0.88, `rgba(${gl.color}, 1)`);
+      grad.addColorStop(1,    `rgba(${gl.color}, 0)`);
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.5 + kick * 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-lineLen / 2, 0);
+      ctx.lineTo(lineLen / 2, 0);
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  private renderCrossMarkers(line: JudgeLineState, time: number, lineLen: number, visibleLineLen: number) {
+    const ctx = this.ctx;
+    const speed = line.currentSpeed;
+    const MISS_FADE_MS = 800;
+    const HIT_BURST_MS = 350;
+    const RAY_EXTEND = lineLen * 2.0;
+
+    // A: only render the 3 closest pending markers + any active hit/miss
+    const pending = this.crossMarkers
+      .filter(m => m.state === 'pending')
+      .map(m => ({ m, diff: Math.abs(m.time - time) }))
+      .sort((a, b) => a.diff - b.diff)
+      .slice(0, 3)
+      .map(x => x.m);
+    const resolved = this.crossMarkers.filter(m => m.state !== 'pending');
+    const toRender = [...pending, ...resolved];
+
+    for (const m of toRender) {
+      const timeDiff = m.time - time;
+      if (timeDiff > 1500 || (m.state === 'miss' && time - m.hitTime > MISS_FADE_MS)) continue;
+      if (m.state === 'hit' && time - m.hitTime > HIT_BURST_MS) continue;
+
+      const fallPixels = (timeDiff / 1000) * 400 * speed;
+      const noteX = m.positionX * (visibleLineLen / 2);
+
+      const matchNote = line.notes.find(n => n.data.time === m.time && n.data.positionX === m.positionX);
+      const direction = (matchNote?.above ?? true) ? -1 : 1;
+      const noteY = direction * fallPixels;
+
+      let alpha = 0.45;
+      let glowRadius = 0; // B: default no glow
+      let lineWidth = 1.5;
+      let color = '200,220,255';
+
+      if (m.state === 'hit') {
+        const t = (time - m.hitTime) / HIT_BURST_MS;
+        alpha = 1.0 - t;
+        glowRadius = 8 + t * 50; // glow only on hit burst
+        lineWidth = 1.5 + t * 5;
+        color = '255,240,120';
+      } else if (m.state === 'miss') {
+        const t = (time - m.hitTime) / MISS_FADE_MS;
+        alpha = 0.45 * (1 - t);
+      } else {
+        const proximity = Math.max(0, 1 - Math.abs(fallPixels) / 500);
+        alpha = 0.25 + proximity * 0.30;
+        // B: only enable glow when close to judge line
+        if (Math.abs(fallPixels) < 200) {
+          glowRadius = proximity * 10;
+        }
+      }
+
+      if (alpha <= 0.01) continue;
+
+      // C: both rays in a single path
+      const buildRayPoints = (ox: number, oy: number) => {
+        const dx = noteX - ox;
+        const dy = noteY - oy;
+        const len = Math.sqrt(dx * dx + dy * dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
+        return {
+          x0: ox - ux * lineLen * 0.1, y0: oy - uy * lineLen * 0.1,
+          x1: noteX + ux * RAY_EXTEND,  y1: noteY + uy * RAY_EXTEND,
+        };
+      };
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = `rgba(${color}, 1)`;
+      ctx.lineWidth = lineWidth;
+
+      if (glowRadius > 0) {
+        ctx.shadowColor = `rgba(${color}, 0.9)`;
+        ctx.shadowBlur = glowRadius;
+      }
+
+      // Single path for both rays
+      const r1 = buildRayPoints(-lineLen / 2, 0);
+      const r2 = buildRayPoints( lineLen / 2, 0);
+      ctx.beginPath();
+      ctx.moveTo(r1.x0, r1.y0); ctx.lineTo(r1.x1, r1.y1);
+      ctx.moveTo(r2.x0, r2.y0); ctx.lineTo(r2.x1, r2.y1);
+      ctx.stroke();
+
+      // Hit burst: expanding rings at note position
+      if (m.state === 'hit') {
+        const t = (time - m.hitTime) / HIT_BURST_MS;
+        ctx.globalAlpha = alpha * 0.7;
+        ctx.lineWidth = 2 + (1 - t) * 3;
+        ctx.beginPath();
+        ctx.arc(noteX, noteY, t * 60, 0, Math.PI * 2);
+        ctx.stroke();
+        if (t > 0.2) {
+          ctx.globalAlpha = alpha * 0.4;
+          ctx.beginPath();
+          ctx.arc(noteX, noteY, (t - 0.2) * 80, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      ctx.shadowBlur = 0;
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
   }
@@ -527,15 +860,31 @@ export class Renderer {
     ctx.lineTo(lineLen / 2, 0);
     ctx.stroke();
 
-    // Beat pulse — subtle brightness increase on beat
+    // Beat pulse — scale + glow burst on each beat
     if (this.beatPulse > 0.05) {
-      ctx.globalAlpha = alpha * this.beatPulse * 0.15;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-      ctx.lineWidth = 4;
+      const p = this.beatPulse;
+      // Expand the line slightly
+      const pulseLen = lineLen * (1 + p * 0.06);
+      // Outer glow
+      ctx.globalAlpha = alpha * p * 0.35;
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
+      ctx.shadowBlur = 18 * p;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.lineWidth = 5 + p * 4;
       ctx.beginPath();
-      ctx.moveTo(-lineLen / 2, 0);
-      ctx.lineTo(lineLen / 2, 0);
+      ctx.moveTo(-pulseLen / 2, 0);
+      ctx.lineTo(pulseLen / 2, 0);
       ctx.stroke();
+      // Sharp bright core
+      ctx.globalAlpha = alpha * p * 0.7;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.moveTo(-pulseLen / 2, 0);
+      ctx.lineTo(pulseLen / 2, 0);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
       ctx.globalAlpha = alpha;
     }
 
@@ -550,6 +899,9 @@ export class Renderer {
     if (this.guideLinesVisible) {
       this.renderGuideLines(line, time, visibleLineLen);
     }
+
+    // Cross markers — rendered behind notes, in judge line local space
+    this.renderCrossMarkers(line, time, lineLen, visibleLineLen);
 
     // Apply cover clipping if enabled
     if (line.isCover) {
@@ -827,6 +1179,17 @@ export class Renderer {
     // above=false notes fall from Y-positive (below the line)
     const direction = note.above ? -1 : 1;
     const noteY = direction * fallPixels;
+
+    // Skip notes whose screen position is outside the visible canvas area
+    // (happens when the judge line is rotated and noteX is large)
+    const rot = (line.currentRotation * Math.PI) / 180;
+    const cx = line.currentX * this.width;
+    const cy = line.currentY * this.height;
+    const screenX = cx + noteX * Math.cos(rot) - noteY * Math.sin(rot);
+    const screenY = cy + noteX * Math.sin(rot) + noteY * Math.cos(rot);
+    const margin = 80;
+    if (screenX < -margin || screenX > this.width + margin ||
+        screenY < -margin || screenY > this.height + margin) return;
 
     // Proximity scale effect
     const proximity = Math.max(0, 1 - Math.abs(fallPixels) / 200);
