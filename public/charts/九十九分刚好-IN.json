@@ -1,0 +1,1949 @@
+{
+  "meta": {
+    "songName": "九十九分刚好",
+    "artist": "Unknown",
+    "bpm": 130.43,
+    "difficulty": "IN",
+    "level": 12,
+    "chartAuthor": "AutoGen",
+    "style": {
+      "style": "electronic",
+      "axis_a": 0.633,
+      "axis_b": 0.493,
+      "descriptors": {
+        "tempo": 0.587,
+        "brightness": 0.642,
+        "noisiness": 0.901,
+        "bass_dom": 0.632,
+        "onset_density": 0.582,
+        "chroma_entropy": 0.996,
+        "dynamics": 0.421,
+        "rhythmic_regularity": 0.629
+      }
+    },
+    "styleTimeline": [
+      {
+        "start_sec": 0,
+        "end_sec": 8,
+        "style": "pop"
+      },
+      {
+        "start_sec": 8,
+        "end_sec": 16,
+        "style": "rock"
+      },
+      {
+        "start_sec": 16,
+        "end_sec": 24,
+        "style": "pop"
+      },
+      {
+        "start_sec": 24,
+        "end_sec": 32,
+        "style": "rock"
+      },
+      {
+        "start_sec": 32,
+        "end_sec": 40,
+        "style": "pop"
+      },
+      {
+        "start_sec": 40,
+        "end_sec": 56,
+        "style": "rock"
+      },
+      {
+        "start_sec": 56,
+        "end_sec": 80,
+        "style": "pop"
+      },
+      {
+        "start_sec": 80,
+        "end_sec": 88,
+        "style": "ballad"
+      }
+    ],
+    "crossMarkers": [
+      {
+        "time": 980,
+        "positionX": 0.35
+      },
+      {
+        "time": 2800,
+        "positionX": -0.35
+      },
+      {
+        "time": 3260,
+        "positionX": 0.35
+      },
+      {
+        "time": 4620,
+        "positionX": 0.35
+      },
+      {
+        "time": 5080,
+        "positionX": 0.35
+      },
+      {
+        "time": 25080,
+        "positionX": -0.35
+      },
+      {
+        "time": 29180,
+        "positionX": 0.35
+      },
+      {
+        "time": 30080,
+        "positionX": 0.12
+      },
+      {
+        "time": 31000,
+        "positionX": -0.35
+      },
+      {
+        "time": 34180,
+        "positionX": 0.12
+      },
+      {
+        "time": 35080,
+        "positionX": 0.12
+      },
+      {
+        "time": 41900,
+        "positionX": 0.12
+      },
+      {
+        "time": 44180,
+        "positionX": 0.12
+      },
+      {
+        "time": 44640,
+        "positionX": -0.12
+      },
+      {
+        "time": 45310,
+        "positionX": -0.35
+      },
+      {
+        "time": 45540,
+        "positionX": -0.12
+      },
+      {
+        "time": 46460,
+        "positionX": -0.35
+      },
+      {
+        "time": 47360,
+        "positionX": -0.35
+      },
+      {
+        "time": 47590,
+        "positionX": -0.35
+      },
+      {
+        "time": 47820,
+        "positionX": -0.12
+      },
+      {
+        "time": 48260,
+        "positionX": -0.35
+      },
+      {
+        "time": 49180,
+        "positionX": -0.35
+      },
+      {
+        "time": 49640,
+        "positionX": -0.12
+      },
+      {
+        "time": 50540,
+        "positionX": -0.35
+      },
+      {
+        "time": 50770,
+        "positionX": -0.35
+      },
+      {
+        "time": 51000,
+        "positionX": -0.35
+      },
+      {
+        "time": 51230,
+        "positionX": -0.35
+      },
+      {
+        "time": 51460,
+        "positionX": -0.12
+      },
+      {
+        "time": 51900,
+        "positionX": 0.12
+      },
+      {
+        "time": 52130,
+        "positionX": 0.12
+      },
+      {
+        "time": 52360,
+        "positionX": 0.12
+      },
+      {
+        "time": 52590,
+        "positionX": 0.12
+      },
+      {
+        "time": 52820,
+        "positionX": -0.12
+      },
+      {
+        "time": 53720,
+        "positionX": 0.12
+      },
+      {
+        "time": 54410,
+        "positionX": 0.12
+      },
+      {
+        "time": 56000,
+        "positionX": -0.12
+      },
+      {
+        "time": 56230,
+        "positionX": -0.12
+      },
+      {
+        "time": 56460,
+        "positionX": 0.12
+      },
+      {
+        "time": 56690,
+        "positionX": 0.12
+      },
+      {
+        "time": 57340,
+        "positionX": 0.12
+      },
+      {
+        "time": 61900,
+        "positionX": -0.12
+      },
+      {
+        "time": 65310,
+        "positionX": 0.35
+      },
+      {
+        "time": 65540,
+        "positionX": -0.12
+      },
+      {
+        "time": 73720,
+        "positionX": 0.35
+      },
+      {
+        "time": 74180,
+        "positionX": 0.35
+      },
+      {
+        "time": 80080,
+        "positionX": 0.35
+      },
+      {
+        "time": 80310,
+        "positionX": 0.35
+      },
+      {
+        "time": 80540,
+        "positionX": 0.35
+      },
+      {
+        "time": 80980,
+        "positionX": -0.12
+      },
+      {
+        "time": 81210,
+        "positionX": -0.12
+      },
+      {
+        "time": 81440,
+        "positionX": -0.12
+      },
+      {
+        "time": 81670,
+        "positionX": -0.12
+      },
+      {
+        "time": 81900,
+        "positionX": 0.35
+      },
+      {
+        "time": 82360,
+        "positionX": -0.12
+      }
+    ]
+  },
+  "judgeLines": [
+    {
+      "id": 0,
+      "keyframes": [
+        {
+          "time": 0,
+          "x": 0.5,
+          "y": 0.65,
+          "rotation": 0,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 7360,
+          "x": 0.25,
+          "y": 0.55,
+          "rotation": 25,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 7360,
+          "x": 0.25,
+          "y": 0.55,
+          "rotation": 25,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 16440,
+          "x": 0.75,
+          "y": 0.5,
+          "rotation": -30,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 16440,
+          "x": 0.75,
+          "y": 0.5,
+          "rotation": -30,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 25540,
+          "x": 0.5,
+          "y": 0.4,
+          "rotation": 0,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 25540,
+          "x": 0.5,
+          "y": 0.4,
+          "rotation": 0,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 34640,
+          "x": 0.3,
+          "y": 0.65,
+          "rotation": 20,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 34640,
+          "x": 0.3,
+          "y": 0.65,
+          "rotation": 20,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 43720,
+          "x": 0.7,
+          "y": 0.55,
+          "rotation": -25,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 43720,
+          "x": 0.7,
+          "y": 0.55,
+          "rotation": -25,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 52820,
+          "x": 0.5,
+          "y": 0.65,
+          "rotation": 0,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 52820,
+          "x": 0.5,
+          "y": 0.65,
+          "rotation": 0,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 61900,
+          "x": 0.5,
+          "y": 0.65,
+          "rotation": 0,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 61900,
+          "x": 0.5,
+          "y": 0.65,
+          "rotation": 0,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 71000,
+          "x": 0.25,
+          "y": 0.55,
+          "rotation": 25,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 71000,
+          "x": 0.25,
+          "y": 0.55,
+          "rotation": 25,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 80100,
+          "x": 0.75,
+          "y": 0.5,
+          "rotation": -30,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        },
+        {
+          "time": 89960,
+          "x": 0.5,
+          "y": 0.65,
+          "rotation": 0,
+          "alpha": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "speed": 1
+        }
+      ],
+      "notes": [
+        {
+          "type": "drag",
+          "time": 60,
+          "positionX": 0.12,
+          "holdTime": 230
+        },
+        {
+          "type": "drag",
+          "time": 290,
+          "positionX": 0.12,
+          "holdTime": 230
+        },
+        {
+          "type": "tap",
+          "time": 520,
+          "positionX": -0.35
+        },
+        {
+          "type": "flick",
+          "time": 980,
+          "positionX": 0.35,
+          "direction": 1
+        },
+        {
+          "type": "drag",
+          "time": 1440,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 1670,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 1880,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 2110,
+          "positionX": -0.35
+        },
+        {
+          "type": "drag",
+          "time": 2340,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 2800,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 3030,
+          "positionX": -0.35
+        },
+        {
+          "type": "flick",
+          "time": 3260,
+          "positionX": 0.35,
+          "direction": -1
+        },
+        {
+          "type": "drag",
+          "time": 3700,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 4160,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "flick",
+          "time": 4620,
+          "positionX": 0.35,
+          "direction": 1
+        },
+        {
+          "type": "flick",
+          "time": 5080,
+          "positionX": 0.35,
+          "direction": -1
+        },
+        {
+          "type": "drag",
+          "time": 5520,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 5980,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 6440,
+          "positionX": 0.35
+        },
+        {
+          "type": "drag",
+          "time": 6900,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 7130,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 7340,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 7800,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 8260,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 8490,
+          "positionX": 0.35
+        },
+        {
+          "type": "hold",
+          "time": 8700,
+          "positionX": -0.12,
+          "holdTime": 1840
+        },
+        {
+          "type": "tap",
+          "time": 9160,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 9390,
+          "positionX": 0.35
+        },
+        {
+          "type": "drag",
+          "time": 9620,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 9850,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 10080,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 10520,
+          "positionX": 0.35
+        },
+        {
+          "type": "drag",
+          "time": 10980,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 11440,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 11900,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 12130,
+          "positionX": 0.35
+        },
+        {
+          "type": "drag",
+          "time": 12340,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 12800,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 13030,
+          "positionX": 0.35
+        },
+        {
+          "type": "drag",
+          "time": 13260,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 13490,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 13720,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 14160,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 14620,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 14850,
+          "positionX": 0.35
+        },
+        {
+          "type": "drag",
+          "time": 15080,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 15310,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 15520,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 15980,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 16210,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 16440,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 16670,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 16900,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 17340,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 17800,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 18260,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 18490,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 18720,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 19160,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 19620,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 20080,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 20540,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 20770,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 20980,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 21210,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 21440,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 21670,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 21900,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 22130,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 22340,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 22800,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 23260,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 23720,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 23950,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "hold",
+          "time": 24160,
+          "positionX": -0.12,
+          "holdTime": 1840
+        },
+        {
+          "type": "tap",
+          "time": 24620,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 25080,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 25310,
+          "positionX": -0.35
+        },
+        {
+          "type": "drag",
+          "time": 25520,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 25980,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 26440,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 26840,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 27300,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 27740,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 27970,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 28260,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 28720,
+          "positionX": -0.35
+        },
+        {
+          "type": "flick",
+          "time": 29180,
+          "positionX": 0.35,
+          "direction": 1
+        },
+        {
+          "type": "drag",
+          "time": 29640,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 29870,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "flick",
+          "time": 30080,
+          "positionX": 0.12,
+          "direction": -1
+        },
+        {
+          "type": "flick",
+          "time": 30540,
+          "positionX": 0.12,
+          "direction": 1
+        },
+        {
+          "type": "tap",
+          "time": 31000,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 31230,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 31460,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 31690,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 31900,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 32360,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 32820,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 33050,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "hold",
+          "time": 33260,
+          "positionX": -0.12,
+          "holdTime": 1840
+        },
+        {
+          "type": "flick",
+          "time": 33720,
+          "positionX": 0.12,
+          "direction": 1
+        },
+        {
+          "type": "flick",
+          "time": 34180,
+          "positionX": 0.12,
+          "direction": -1
+        },
+        {
+          "type": "drag",
+          "time": 34620,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 34850,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "flick",
+          "time": 35080,
+          "positionX": 0.12,
+          "direction": 1
+        },
+        {
+          "type": "hold",
+          "time": 35480,
+          "positionX": 0.35,
+          "holdTime": 1840
+        },
+        {
+          "type": "tap",
+          "time": 36000,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 36230,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 36440,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 36670,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 36900,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 37130,
+          "positionX": 0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 37360,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 37800,
+          "positionX": 0.12,
+          "holdTime": 770
+        },
+        {
+          "type": "drag",
+          "time": 38030,
+          "positionX": 0.12,
+          "holdTime": 770
+        },
+        {
+          "type": "tap",
+          "time": 38260,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 38720,
+          "positionX": 0.12,
+          "holdTime": 310
+        },
+        {
+          "type": "drag",
+          "time": 39120,
+          "positionX": -0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "hold",
+          "time": 39560,
+          "positionX": 0.35,
+          "holdTime": 1840
+        },
+        {
+          "type": "tap",
+          "time": 40080,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 40310,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 40460,
+          "positionX": -0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 40690,
+          "positionX": -0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 40980,
+          "positionX": -0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 41380,
+          "positionX": -0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 41900,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 42130,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 42280,
+          "positionX": -0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 42360,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 42510,
+          "positionX": -0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 42590,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 42800,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 43030,
+          "positionX": -0.35
+        },
+        {
+          "type": "drag",
+          "time": 43260,
+          "positionX": -0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 43490,
+          "positionX": -0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "flick",
+          "time": 43720,
+          "positionX": 0.12,
+          "direction": -1
+        },
+        {
+          "type": "flick",
+          "time": 44180,
+          "positionX": 0.12,
+          "direction": -1
+        },
+        {
+          "type": "flick",
+          "time": 44640,
+          "positionX": -0.12,
+          "direction": 1
+        },
+        {
+          "type": "drag",
+          "time": 45080,
+          "positionX": -0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 45310,
+          "positionX": -0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "flick",
+          "time": 45540,
+          "positionX": -0.12,
+          "direction": 1
+        },
+        {
+          "type": "tap",
+          "time": 46000,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 46460,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 46690,
+          "positionX": -0.35
+        },
+        {
+          "type": "drag",
+          "time": 46900,
+          "positionX": -0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 47360,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 47590,
+          "positionX": -0.35
+        },
+        {
+          "type": "flick",
+          "time": 47820,
+          "positionX": -0.12,
+          "direction": -1
+        },
+        {
+          "type": "tap",
+          "time": 48260,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 48490,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 48720,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 48950,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 49180,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 49410,
+          "positionX": -0.35
+        },
+        {
+          "type": "flick",
+          "time": 49640,
+          "positionX": -0.12,
+          "direction": -1
+        },
+        {
+          "type": "drag",
+          "time": 50080,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 50310,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 50540,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 50770,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 51000,
+          "positionX": -0.35
+        },
+        {
+          "type": "tap",
+          "time": 51230,
+          "positionX": -0.35
+        },
+        {
+          "type": "flick",
+          "time": 51460,
+          "positionX": -0.12,
+          "direction": 1
+        },
+        {
+          "type": "tap",
+          "time": 51900,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 52130,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 52360,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 52590,
+          "positionX": 0.12
+        },
+        {
+          "type": "flick",
+          "time": 52820,
+          "positionX": -0.12,
+          "direction": -1
+        },
+        {
+          "type": "flick",
+          "time": 53280,
+          "positionX": -0.12,
+          "direction": 1
+        },
+        {
+          "type": "tap",
+          "time": 53720,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 53950,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 54180,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 54410,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 54640,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 54870,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 55080,
+          "positionX": -0.12,
+          "holdTime": 910
+        },
+        {
+          "type": "tap",
+          "time": 55540,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 55770,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 55920,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 56000,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 56230,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 56460,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 56690,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 56900,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 57340,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 57570,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 57800,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 58030,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 58260,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 58490,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 58720,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 59160,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 59620,
+          "positionX": 0.12
+        },
+        {
+          "type": "tap",
+          "time": 60080,
+          "positionX": 0.12
+        },
+        {
+          "type": "drag",
+          "time": 60540,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 60770,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 60980,
+          "positionX": -0.12
+        },
+        {
+          "type": "tap",
+          "time": 61440,
+          "positionX": -0.12
+        },
+        {
+          "type": "tap",
+          "time": 61900,
+          "positionX": -0.12
+        },
+        {
+          "type": "tap",
+          "time": 62130,
+          "positionX": -0.12
+        },
+        {
+          "type": "drag",
+          "time": 62360,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 62590,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 62800,
+          "positionX": -0.12
+        },
+        {
+          "type": "tap",
+          "time": 63260,
+          "positionX": -0.12
+        },
+        {
+          "type": "drag",
+          "time": 63720,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 63950,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 64180,
+          "positionX": -0.12
+        },
+        {
+          "type": "tap",
+          "time": 64620,
+          "positionX": -0.12
+        },
+        {
+          "type": "drag",
+          "time": 65080,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 65310,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "flick",
+          "time": 65540,
+          "positionX": -0.12,
+          "direction": 1
+        },
+        {
+          "type": "tap",
+          "time": 66000,
+          "positionX": -0.12
+        },
+        {
+          "type": "drag",
+          "time": 66440,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 66900,
+          "positionX": -0.12
+        },
+        {
+          "type": "tap",
+          "time": 67340,
+          "positionX": -0.12
+        },
+        {
+          "type": "drag",
+          "time": 67800,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 68260,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "flick",
+          "time": 68720,
+          "positionX": -0.12,
+          "direction": -1
+        },
+        {
+          "type": "drag",
+          "time": 69160,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 69620,
+          "positionX": -0.12
+        },
+        {
+          "type": "flick",
+          "time": 70080,
+          "positionX": 0.35,
+          "direction": -1
+        },
+        {
+          "type": "drag",
+          "time": 70540,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 70770,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 70980,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 71440,
+          "positionX": -0.12
+        },
+        {
+          "type": "drag",
+          "time": 71900,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 72360,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 72590,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 72800,
+          "positionX": -0.12
+        },
+        {
+          "type": "drag",
+          "time": 73260,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 73490,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 73720,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 73950,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 74180,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 74410,
+          "positionX": 0.35
+        },
+        {
+          "type": "drag",
+          "time": 74620,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 74850,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 75080,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 75310,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 75540,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 75980,
+          "positionX": 0.35
+        },
+        {
+          "type": "drag",
+          "time": 76440,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 76670,
+          "positionX": -0.12,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 76900,
+          "positionX": 0.35
+        },
+        {
+          "type": "drag",
+          "time": 77340,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "tap",
+          "time": 77800,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 78260,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 78490,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 78720,
+          "positionX": 0.35
+        },
+        {
+          "type": "drag",
+          "time": 79180,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 79410,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 79620,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 79850,
+          "positionX": 0.35,
+          "holdTime": 920
+        },
+        {
+          "type": "drag",
+          "time": 80080,
+          "positionX": 0.35,
+          "holdTime": 230
+        },
+        {
+          "type": "drag",
+          "time": 80310,
+          "positionX": 0.35,
+          "holdTime": 230
+        },
+        {
+          "type": "tap",
+          "time": 80540,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 80770,
+          "positionX": 0.35
+        },
+        {
+          "type": "tap",
+          "time": 80980,
+          "positionX": -0.12
+        },
+        {
+          "type": "tap",
+          "time": 81210,
+          "positionX": -0.12
+        },
+        {
+          "type": "tap",
+          "time": 81440,
+          "positionX": -0.12
+        },
+        {
+          "type": "tap",
+          "time": 81670,
+          "positionX": -0.12
+        },
+        {
+          "type": "flick",
+          "time": 81900,
+          "positionX": 0.35,
+          "direction": -1
+        },
+        {
+          "type": "tap",
+          "time": 82360,
+          "positionX": -0.12
+        },
+        {
+          "type": "tap",
+          "time": 82590,
+          "positionX": -0.12
+        },
+        {
+          "type": "tap",
+          "time": 82800,
+          "positionX": -0.12
+        },
+        {
+          "type": "tap",
+          "time": 83260,
+          "positionX": -0.12
+        }
+      ]
+    }
+  ]
+}
