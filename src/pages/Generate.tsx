@@ -571,7 +571,8 @@ export default function Generate() {
   };
 
   const handlePlay = () => {
-    if (!chartData || !audioFile) return;
+    if (!chartData || audioFiles.length === 0) return;
+    const audioFile = audioFiles[currentFileIndex];
     const audioUrl = URL.createObjectURL(audioFile);
     sessionStorage.setItem('custom-chart', JSON.stringify(chartData));
     sessionStorage.setItem('custom-audio-url', audioUrl);

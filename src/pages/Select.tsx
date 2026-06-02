@@ -13,32 +13,26 @@ const DIFF_COLORS: Record<string, string> = {
 };
 
 const SONG_THUMBS: Record<string, string> = {
-  // Main Story Songs (16 unique images)
-  'see-you-again': '/images/song-moonrise.png',
-  'moments': '/images/song-eden.png',
-  'orbit': '/images/song-stardust.png',
-  'a-moment-apart': '/images/song-galaxy-express.png',
-  'fashion': '/images/song-digital-storm.png',
-  'celestial-dance': '/images/song-celestial-dance.png',
-  'inferno': '/images/song-phoenix.png',
-  'moonrise': '/images/song-neon-pulse.png',
-  'rain-heartbeat': '/images/song-thunder-roar.png',
-  'jindian': '/images/song-eternal-song.png',
-  'ruodalai-shi': '/images/song-rebirth.png',
-  'spring-breeze': '/images/song-spring-breeze.png',
-  'hana-gasumi': '/images/song-hana-gasumi.png',
-  'nu-ma': '/images/song-flame-dance.png',
-  'ninety-nine': '/images/song-yuki-no-hana.png',
-  'zhuai': '/images/song-dawn.png',
-  // Side Story Songs (use same unique images)
-  'jindian-side': '/images/song-eternal-song.png',
-  'nu-ma-side': '/images/song-flame-dance.png',
-  'see-you-again-side': '/images/song-moonrise.png',
-  'rain-heartbeat-side': '/images/song-thunder-roar.png',
-  'fashion-side': '/images/song-digital-storm.png',
-  'moments-side': '/images/song-eden.png',
-  'orbit-side': '/images/song-stardust.png',
-  'a-moment-apart-side': '/images/song-galaxy-express.png',
+  // Chapter 1 - Nostalgic Overture
+  'see-you-again': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/SIGMA.Kryexe.png',
+  'moments': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Glaciaxion.SunsetRay.png',
+  'rain-heartbeat': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/RainyHeart.BelieverInYou阿卡姆巫师.png',
+  'moonrise': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Cereris.SunsetRayNceS.png',
+  // Chapter 2 - Neon Pulse
+  'orbit': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Dash.小红Akane李祥辉.png',
+  'a-moment-apart': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/ColorfulDays.P4koofeatつゆり花鈴.png',
+  'fashion': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/NightTheater.わかどり.png',
+  'celestial-dance': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/DiamondDust.MasahiroGodspeedAoki.png',
+  // Chapter 3 - Nature Fantasy
+  'spring-breeze': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/MiracleForestVIPMix.Rinthlive.png',
+  'hana-gasumi': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Bloom.targ麻团qwq.png',
+  'nu-ma': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Burn.NceS.png',
+  'inferno': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Cthugha.USAO.png',
+  // Chapter 4 - Grand Finale
+  'jindian': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Igallta.SeURa.png',
+  'ruodalai-shi': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Rrharil.TeamGrimoire.png',
+  'ninety-nine': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Chronostasis.黒皇帝.png',
+  'zhuai': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/QuantumHyperspace.D_AAN.png',
 };
 
 const CHAPTER_CHARACTERS: Record<string, string> = {

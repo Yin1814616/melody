@@ -82,7 +82,7 @@ export default function Play() {
           }
           // Fallback to generated chart
           if (!chart) {
-            chart = getChartForSong(songId, difficulty);
+            chart = await getChartForSong(songId, difficulty);
           }
         }
 

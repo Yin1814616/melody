@@ -49,6 +49,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 2 },
           { difficulty: 'HD', level: 5 },
           { difficulty: 'IN', level: 8, unlockCondition: { songId: 'see-you-again', difficulty: 'HD', minGrade: 'A' } },
+          { difficulty: 'AT', level: 12, unlockCondition: { songId: 'see-you-again', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
       {
@@ -61,6 +62,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 3 },
           { difficulty: 'HD', level: 6 },
           { difficulty: 'IN', level: 9, unlockCondition: { songId: 'moments', difficulty: 'HD', minGrade: 'A' } },
+          { difficulty: 'AT', level: 13, unlockCondition: { songId: 'moments', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
       {
@@ -73,6 +75,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 2 },
           { difficulty: 'HD', level: 6 },
           { difficulty: 'IN', level: 10, unlockCondition: { songId: 'rain-heartbeat', difficulty: 'HD', minGrade: 'A' } },
+          { difficulty: 'AT', level: 13, unlockCondition: { songId: 'rain-heartbeat', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
       {
@@ -114,7 +117,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 3 },
           { difficulty: 'HD', level: 7 },
           { difficulty: 'IN', level: 10, unlockCondition: { songId: 'orbit', difficulty: 'HD', minGrade: 'A' } },
-          { difficulty: 'AT', level: 13, unlockCondition: { songId: 'orbit', difficulty: 'IN', minGrade: 'A' } },
+          { difficulty: 'AT', level: 13, unlockCondition: { songId: 'orbit', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
       {
@@ -140,7 +143,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 4 },
           { difficulty: 'HD', level: 8 },
           { difficulty: 'IN', level: 12, unlockCondition: { songId: 'fashion', difficulty: 'HD', minGrade: 'A' } },
-          { difficulty: 'AT', level: 14, unlockCondition: { songId: 'fashion', difficulty: 'IN', minGrade: 'A' } },
+          { difficulty: 'AT', level: 14, unlockCondition: { songId: 'fashion', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
       {
@@ -152,8 +155,8 @@ export const CHAPTERS: ChapterInfo[] = [
         difficulties: [
           { difficulty: 'EZ', level: 4 },
           { difficulty: 'HD', level: 8 },
-          { difficulty: 'IN', level: 12, unlockCondition: { songId: 'celestial-dance', difficulty: 'HD', minGrade: 'S' } },
-          { difficulty: 'AT', level: 15, unlockCondition: { songId: 'celestial-dance', difficulty: 'IN', minGrade: 'A' } },
+          { difficulty: 'IN', level: 12, unlockCondition: { songId: 'celestial-dance', difficulty: 'HD', minGrade: 'A' } },
+          { difficulty: 'AT', level: 15, unlockCondition: { songId: 'celestial-dance', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
     ],
@@ -182,6 +185,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 2 },
           { difficulty: 'HD', level: 5 },
           { difficulty: 'IN', level: 9, unlockCondition: { songId: 'spring-breeze', difficulty: 'HD', minGrade: 'A' } },
+          { difficulty: 'AT', level: 12, unlockCondition: { songId: 'spring-breeze', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
       {
@@ -194,6 +198,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 3 },
           { difficulty: 'HD', level: 6 },
           { difficulty: 'IN', level: 10, unlockCondition: { songId: 'hana-gasumi', difficulty: 'HD', minGrade: 'A' } },
+          { difficulty: 'AT', level: 13, unlockCondition: { songId: 'hana-gasumi', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
       {
@@ -206,7 +211,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 4 },
           { difficulty: 'HD', level: 7 },
           { difficulty: 'IN', level: 11, unlockCondition: { songId: 'nu-ma', difficulty: 'HD', minGrade: 'A' } },
-          { difficulty: 'AT', level: 13, unlockCondition: { songId: 'nu-ma', difficulty: 'IN', minGrade: 'A' } },
+          { difficulty: 'AT', level: 13, unlockCondition: { songId: 'nu-ma', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
       {
@@ -219,7 +224,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 5 },
           { difficulty: 'HD', level: 9 },
           { difficulty: 'IN', level: 13, unlockCondition: { songId: 'inferno', difficulty: 'HD', minGrade: 'A' } },
-          { difficulty: 'AT', level: 15, unlockCondition: { songId: 'inferno', difficulty: 'IN', minGrade: 'A' } },
+          { difficulty: 'AT', level: 15, unlockCondition: { songId: 'inferno', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
     ],
@@ -248,6 +253,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 3 },
           { difficulty: 'HD', level: 7 },
           { difficulty: 'IN', level: 11, unlockCondition: { songId: 'jindian', difficulty: 'HD', minGrade: 'A' } },
+          { difficulty: 'AT', level: 14, unlockCondition: { songId: 'jindian', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
       {
@@ -260,7 +266,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 4 },
           { difficulty: 'HD', level: 8 },
           { difficulty: 'IN', level: 12, unlockCondition: { songId: 'ruodalai-shi', difficulty: 'HD', minGrade: 'A' } },
-          { difficulty: 'AT', level: 14, unlockCondition: { songId: 'ruodalai-shi', difficulty: 'IN', minGrade: 'A' } },
+          { difficulty: 'AT', level: 14, unlockCondition: { songId: 'ruodalai-shi', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
       {
@@ -273,6 +279,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 3 },
           { difficulty: 'HD', level: 7 },
           { difficulty: 'IN', level: 11, unlockCondition: { songId: 'ninety-nine', difficulty: 'HD', minGrade: 'A' } },
+          { difficulty: 'AT', level: 14, unlockCondition: { songId: 'ninety-nine', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
       {
@@ -285,6 +292,7 @@ export const CHAPTERS: ChapterInfo[] = [
           { difficulty: 'EZ', level: 2 },
           { difficulty: 'HD', level: 6 },
           { difficulty: 'IN', level: 10, unlockCondition: { songId: 'zhuai', difficulty: 'HD', minGrade: 'A' } },
+          { difficulty: 'AT', level: 13, unlockCondition: { songId: 'zhuai', difficulty: 'IN', minGrade: 'S' } },
         ],
       },
     ],
@@ -309,29 +317,25 @@ export const CHAPTERS: ChapterInfo[] = [
 // Export all songs for easy access
 export const ALL_SONGS = CHAPTERS.flatMap(ch => ch.songs);
 
-export function getChartForSong(songId: string, difficulty: string): ChartData | null {
+export async function getChartForSong(songId: string, difficulty: string): Promise<ChartData | null> {
   const song = ALL_SONGS.find((s) => s.id === songId);
   if (!song) return null;
 
   const diffInfo = song.difficulties.find((d) => d.difficulty === difficulty);
   if (!diffInfo) return null;
 
-  // First, try to load chart from public/charts folder
-  try {
-    const chartFileName = getChartFileName(songId, difficulty);
-    if (chartFileName) {
-      // Use fetch to load the JSON file
-      // Since we can't do async here, we'll just check if the file exists via the name pattern
-      // In the Play.tsx, it will handle async loading
-      
-      // For now, we'll try to use a synchronous approach by checking localStorage or a cache
-      // But let's first try to read the file contents if we can find them
-      
-      // For the purpose of this example, let's try to directly parse the files we know exist
-      // We'll need to create a mapping from songId + difficulty to file name
+  // Try to load chart from public/charts folder
+  const chartFileName = getChartFileName(songId, difficulty);
+  if (chartFileName) {
+    try {
+      const response = await fetch(`/charts/${chartFileName}`);
+      if (response.ok) {
+        const chartData = await response.json();
+        return chartData;
+      }
+    } catch (e) {
+      console.warn('Failed to load chart file, falling back to generated:', e);
     }
-  } catch (e) {
-    console.warn('Failed to load chart file, falling back to generated:', e);
   }
 
   // Fallback: generate random chart if no file found
@@ -421,15 +425,50 @@ export function getChartForSong(songId: string, difficulty: string): ChartData |
 // Helper function to get chart file name based on songId and difficulty
 function getChartFileName(songId: string, difficulty: string): string | null {
   const fileMapping: Record<string, Record<string, string>> = {
-    'orbit': { 'HD': 'Christopher - Orbit-HD.json' },
-    'a-moment-apart': { 'EZ': 'ODESZA - A Moment Apart-EZ.json' },
-    'jindian': { 'EZ': 'Jannik - 思祖虔颂-EZ.json' },
-    'ruodalai-shi': { 'HD': '冥月 Mario - 若当来世-HD.json' },
-    'ninety-nine': { 
-      'EZ': '九十九分刚好-EZ.json', 
-      'HD': '九十九分刚好-HD.json', 
-      'IN': '九十九分刚好-IN.json', 
-      'AT': '九十九分刚好-AT.json' 
+    // Chapter 1: 怀旧序曲
+    'see-you-again': { 
+      'EZ': 'Wiz Khalifa,Charlie Puth - See You Again-EZ.json',
+      'HD': 'Wiz Khalifa,Charlie Puth - See You Again-HD.json',
+      'IN': 'Wiz Khalifa,Charlie Puth - See You Again-EZ.json',
+      'AT': 'Alan Walker - Faded-AT.json' 
+    },
+    'moments': { 
+      'EZ': 'The Light The Heat,CHPTRS - Moments-EZ.json', 
+      'HD': 'The Light The Heat,CHPTRS - Moments-HD.json', 
+      'IN': 'The Light The Heat,CHPTRS - Moments-IN.json', 
+      'AT': 'The Light The Heat,CHPTRS - Moments-AT.json' 
+    },
+    'rain-heartbeat': { 
+      'EZ': 'Youzee Music - 雨的心跳-EZ.json', 
+      'HD': 'Youzee Music - 雨的心跳-HD.json', 
+      'IN': 'Youzee Music - 雨的心跳-IN.json', 
+      'AT': 'Youzee Music - 雨的心跳-AT.json' 
+    },
+    'moonrise': { 
+      'EZ': 'moonrise-EZ.json', 
+      'HD': 'moonrise-HD.json', 
+      'IN': 'moonrise-IN.json', 
+      'AT': 'moonrise-AT.json' 
+    },
+    
+    // Chapter 2: 电子霓虹
+    'orbit': { 
+      'EZ': 'Christopher - Orbit-EZ.json', 
+      'HD': 'Christopher - Orbit-HD.json', 
+      'IN': 'Christopher - Orbit-IN.json', 
+      'AT': 'Christopher - Orbit-AT.json' 
+    },
+    'a-moment-apart': { 
+      'EZ': 'ODESZA - A Moment Apart-EZ.json',
+      'HD': 'ODESZA - A Moment Apart-HD.json',
+      'IN': 'ODESZA - A Moment Apart-IN.json',
+      'AT': 'ODESZA - A Moment Apart-AT.json' 
+    },
+    'fashion': { 
+      'EZ': '超特急 - Fashion-EZ.json', 
+      'HD': '超特急 - Fashion-HD.json', 
+      'IN': '超特急 - Fashion-IN.json', 
+      'AT': '超特急 - Fashion-AT.json' 
     },
     'celestial-dance': { 
       'EZ': 'celestial-dance-EZ.json', 
@@ -437,7 +476,58 @@ function getChartFileName(songId: string, difficulty: string): string | null {
       'IN': 'celestial-dance-IN.json', 
       'AT': 'celestial-dance-AT.json' 
     },
-    'see-you-again': { 'AT': 'Alan Walker - Faded-AT.json' },
+    
+    // Chapter 3: 自然幻想
+    'spring-breeze': { 
+      'EZ': 'spring-breeze-EZ.json', 
+      'HD': 'spring-breeze-HD.json', 
+      'IN': 'spring-breeze-IN.json', 
+      'AT': 'spring-breeze-AT.json' 
+    },
+    'hana-gasumi': { 
+      'EZ': 'hana-gasumi-EZ.json', 
+      'HD': 'hana-gasumi-HD.json', 
+      'IN': 'hana-gasumi-IN.json', 
+      'AT': 'hana-gasumi-AT.json' 
+    },
+    'nu-ma': { 
+      'EZ': '羽果 - 怒马-EZ.json', 
+      'HD': '羽果 - 怒马-HD.json', 
+      'IN': '羽果 - 怒马-IN.json', 
+      'AT': '羽果 - 怒马-AT.json' 
+    },
+    'inferno': { 
+      'EZ': '澤野弘之,mpi,Benjamin - Inferno-EZ.json', 
+      'HD': '澤野弘之,mpi,Benjamin - Inferno-HD.json', 
+      'IN': '澤野弘之,mpi,Benjamin - Inferno-IN.json', 
+      'AT': '澤野弘之,mpi,Benjamin - Inferno-AT.json' 
+    },
+    
+    // Chapter 4: 终章探索
+    'jindian': { 
+      'EZ': 'Jannik - 思祖虔颂-EZ.json', 
+      'HD': 'Jannik - 思祖虔颂-HD.json', 
+      'IN': 'Jannik - 思祖虔颂-IN.json', 
+      'AT': 'Jannik - 思祖虔颂-AT.json' 
+    },
+    'ruodalai-shi': { 
+      'EZ': '冥月 Mario - 若当来世-EZ.json', 
+      'HD': '冥月 Mario - 若当来世-HD.json', 
+      'IN': '冥月 Mario - 若当来世-IN.json', 
+      'AT': '冥月 Mario - 若当来世-AT.json' 
+    },
+    'ninety-nine': { 
+      'EZ': '九十九分刚好-EZ.json', 
+      'HD': '九十九分刚好-HD.json', 
+      'IN': '九十九分刚好-IN.json', 
+      'AT': '九十九分刚好-AT.json' 
+    },
+    'zhuai': { 
+      'EZ': '陈抒妮 - 摘（Leaves fall, dreams rise）-EZ.json', 
+      'HD': '陈抒妮 - 摘（Leaves fall, dreams rise）-HD.json', 
+      'IN': '陈抒妮 - 摘（Leaves fall, dreams rise）-IN.json', 
+      'AT': '陈抒妮 - 摘（Leaves fall, dreams rise）-AT.json' 
+    },
   };
   
   return fileMapping[songId]?.[difficulty] || null;

@@ -185,25 +185,15 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   getUnlockText: (_songId: string, _difficulty: string, unlockCondition?: { songId: string; difficulty: string; minGrade: string }) => {
     if (!unlockCondition) return null;
-    const songNames: Record<string, string> = {
-      'neon-pulse': 'Sakura Rain',
-      'spring-breeze': '春风',
-      'hana-gasumi': '花霞',
-      'yuki-no-hana': '雪之华',
-      'celestial-dance': 'Starlight Waltz',
-      'moonrise': '月升',
-      'stardust': '星尘',
-      'galaxy-express': '银河列车',
-      'digital-storm': 'Crimson Storm',
-      'phoenix': '凤凰涅槃',
-      'flame-dance': '炎舞',
-      'thunder-roar': '雷鸣',
-      'eden': '伊甸园',
-      'rebirth': '重生',
-      'eternal-song': '永恒之歌',
-      'dawn': '黎明',
-    };
-    const songName = songNames[unlockCondition.songId] ?? unlockCondition.songId;
+    // 从 CHAPTERS 中查找歌曲的中文名称
+    let songName = unlockCondition.songId;
+    for (const chapter of CHAPTERS) {
+      const song = chapter.songs.find(s => s.id === unlockCondition.songId);
+      if (song) {
+        songName = song.name;
+        break;
+      }
+    }
     return `${songName} ${unlockCondition.difficulty} 达到 ${unlockCondition.minGrade} 解锁`;
   },
 

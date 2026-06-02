@@ -32,13 +32,28 @@ export default function ChapterSelect() {
 
   const chapterData = useMemo(() => {
     return CHAPTERS.map(chapter => {
-      const completedSongs = chapter.songs.filter(song =>
+      let songs = chapter.songs;
+      
+      // 对于自定义章节，从localStorage读取自定义歌曲
+      if (chapter.id === 'custom') {
+        try {
+          const customSongsStr = localStorage.getItem('custom-songs');
+          if (customSongsStr) {
+            const customSongs = JSON.parse(customSongsStr);
+            songs = [...songs, ...customSongs];
+          }
+        } catch (e) {
+          console.warn('Failed to load custom songs from localStorage:', e);
+        }
+      }
+      
+      const completedSongs = songs.filter(song =>
         song.difficulties.some(d => {
           const key = `${song.id}-${d.difficulty}`;
           return !!bestScores[key];
         })
       ).length;
-      const songStats = chapter.songs.map(song => {
+      const songStats = songs.map(song => {
         const hasPlayed = song.difficulties.some(d => {
           const key = `${song.id}-${d.difficulty}`;
           return !!bestScores[key];
@@ -47,8 +62,8 @@ export default function ChapterSelect() {
         const best = bestKey ? bestScores[bestKey] : null;
         return { song, hasPlayed, best };
       });
-      const completion = getChapterCompletion(chapter.id);
-      return { chapter, completion, completedSongs, songStats };
+      const completion = songs.length > 0 ? completedSongs / songs.length : 0;
+      return { chapter, completion, completedSongs, songStats, totalSongs: songs.length };
     });
   }, [bestScores, getChapterCompletion]);
 
@@ -127,7 +142,7 @@ export default function ChapterSelect() {
         }}
       >
         <div className="flex h-full snap-x snap-mandatory">
-          {chapterData.map(({ chapter, completion, completedSongs }, idx) => {
+          {chapterData.map(({ chapter, completion, completedSongs, totalSongs }, idx) => {
             const isCustomChapter = chapter.id === 'custom';
             const isFirstChapter = chapter.id === 'nostalgic';
             const unlocked = isCustomChapter || isFirstChapter || !chapter.unlockCondition;
@@ -237,7 +252,7 @@ export default function ChapterSelect() {
                           </span>
                         </div>
                         <p className="text-[11px] font-medium mb-6" style={{ color: 'rgba(255,255,255,0.9)' }}>
-                          {completedSongs}/{chapter.songs.length} 首曲目已完成
+                          {completedSongs}/{totalSongs} 首曲目已完成
                         </p>
 
                         {isCustomChapter ? (

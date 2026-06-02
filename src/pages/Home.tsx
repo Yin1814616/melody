@@ -1,13 +1,15 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play, Music, Trophy, Upload, Sparkles, LogIn, LogOut, User, BarChart3, Settings, Wand2 } from 'lucide-react';
+import { Play, Music, Trophy, Upload, Sparkles, LogIn, LogOut, User, BarChart3, Settings, Wand2, Info } from 'lucide-react';
 import { useGameStore } from '@/store/gameStore';
 import { useAuth } from '@/lib/auth';
+import CreditsModal from '@/components/CreditsModal';
 
 export default function Home() {
   const navigate = useNavigate();
   const bestScores = useGameStore(s => s.bestScores);
   const { user, signOut, isConfigured } = useAuth();
+  const [showCredits, setShowCredits] = useState(true);
   const [ready, setReady] = useState(false);
   const [titleVisible, setTitleVisible] = useState(false);
   const [subtitleVisible, setSubtitleVisible] = useState(false);
@@ -292,7 +294,24 @@ export default function Home() {
             <Wand2 size={14} />
             <span className="font-bold">生成谱面</span>
           </button>
+          <button
+            onClick={() => setShowCredits(true)}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm transition-all duration-300 hover:scale-105 active:scale-95"
+            style={{
+              background: 'linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,105,180,0.2))',
+              border: '1px solid rgba(255,215,0,0.4)',
+              color: '#FFD700',
+              minHeight: '36px',
+              boxShadow: '0 0 20px rgba(255,215,0,0.3)',
+            }}
+          >
+            <Info size={14} />
+            <span className="font-bold">制作者</span>
+          </button>
         </div>
+
+        {/* 制作者弹窗 */}
+        <CreditsModal isOpen={showCredits} onClose={() => setShowCredits(false)} />
 
         {/* 底部：用户信息 + 版本号 */}
         <div

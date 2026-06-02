@@ -11,32 +11,26 @@ const DIFF_COLORS: Record<string, string> = {
 };
 
 const SONG_COVERS: Record<string, string> = {
-  // Main Story Songs (16 unique images)
-  'see-you-again': '/images/song-moonrise.png',
-  'moments': '/images/song-eden.png',
-  'orbit': '/images/song-stardust.png',
-  'a-moment-apart': '/images/song-galaxy-express.png',
-  'fashion': '/images/song-digital-storm.png',
-  'celestial-dance': '/images/song-celestial-dance.png',
-  'inferno': '/images/song-phoenix.png',
-  'moonrise': '/images/song-neon-pulse.png',
-  'rain-heartbeat': '/images/song-thunder-roar.png',
-  'jindian': '/images/song-eternal-song.png',
-  'ruodalai-shi': '/images/song-rebirth.png',
-  'spring-breeze': '/images/song-spring-breeze.png',
-  'hana-gasumi': '/images/song-hana-gasumi.png',
-  'nu-ma': '/images/song-flame-dance.png',
-  'ninety-nine': '/images/song-yuki-no-hana.png',
-  'zhuai': '/images/song-dawn.png',
-  // Side Story Songs (use same unique images)
-  'jindian-side': '/images/song-eternal-song.png',
-  'nu-ma-side': '/images/song-flame-dance.png',
-  'see-you-again-side': '/images/song-moonrise.png',
-  'rain-heartbeat-side': '/images/song-thunder-roar.png',
-  'fashion-side': '/images/song-digital-storm.png',
-  'moments-side': '/images/song-eden.png',
-  'orbit-side': '/images/song-stardust.png',
-  'a-moment-apart-side': '/images/song-galaxy-express.png',
+  // Chapter 1 - Nostalgic Overture
+  'see-you-again': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/SIGMA.Kryexe.png',
+  'moments': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Glaciaxion.SunsetRay.png',
+  'rain-heartbeat': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/RainyHeart.BelieverInYou阿卡姆巫师.png',
+  'moonrise': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Cereris.SunsetRayNceS.png',
+  // Chapter 2 - Neon Pulse
+  'orbit': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Dash.小红Akane李祥辉.png',
+  'a-moment-apart': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/ColorfulDays.P4koofeatつゆり花鈴.png',
+  'fashion': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/NightTheater.わかどり.png',
+  'celestial-dance': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/DiamondDust.MasahiroGodspeedAoki.png',
+  // Chapter 3 - Nature Fantasy
+  'spring-breeze': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/MiracleForestVIPMix.Rinthlive.png',
+  'hana-gasumi': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Bloom.targ麻团qwq.png',
+  'nu-ma': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Burn.NceS.png',
+  'inferno': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Cthugha.USAO.png',
+  // Chapter 4 - Grand Finale
+  'jindian': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Igallta.SeURa.png',
+  'ruodalai-shi': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Rrharil.TeamGrimoire.png',
+  'ninety-nine': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/Chronostasis.黒皇帝.png',
+  'zhuai': '/images/Phigros_Resource-main/Phigros_Resource-main/ILLUSTRATION/QuantumHyperspace.D_AAN.png',
 };
 
 export default function LeaderboardOverview() {
@@ -46,57 +40,139 @@ export default function LeaderboardOverview() {
   const currentChapter = CHAPTERS.find(ch => ch.id === activeChapter) || CHAPTERS[0];
 
   return (
-    <div className="min-h-screen bg-[#0d0f14] text-[#f0f4fa] overflow-hidden relative">
+    <div className="min-h-screen bg-[#2a2d3a] text-[#f0f4fa] overflow-hidden relative">
       {/* Chapter cover as background */}
       <div className="absolute inset-0">
         <img
           src={currentChapter.coverImage}
           alt=""
           className="absolute inset-0 w-full h-full object-cover"
-          style={{ filter: 'brightness(0.2) saturate(0.5) blur(30px)', transform: 'scale(1.15)' }}
+          style={{ filter: 'brightness(0.28) saturate(0.85) blur(12px)', transform: 'scale(1.15)' }}
         />
         <div className="absolute inset-0" style={{
-          background: `linear-gradient(180deg, rgba(13,15,20,0.6) 0%, rgba(13,15,20,0.85) 40%, rgba(13,15,20,0.95) 100%),
-                       radial-gradient(ellipse at 50% 20%, ${currentChapter.themeColor}10 0%, transparent 60%)`,
+          background: `linear-gradient(135deg, ${currentChapter.themeColor}18 0%, rgba(42,45,58,0.75) 20%, rgba(35,38,52,0.95) 60%, rgba(22,24,35,0.98) 100%),
+                       radial-gradient(ellipse at 25% 15%, ${currentChapter.themeColor}22 0%, transparent 50%),
+                       radial-gradient(ellipse at 75% 80%, ${currentChapter.accentColor}18 0%, transparent 45%),
+                       radial-gradient(circle at 50% 50%, ${currentChapter.themeColor}08 0%, transparent 65%)`,
         }} />
+        
+        {/* 装饰性粒子层 */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {/* 大粒子 */}
+          {[...Array(8)].map((_, i) => (
+            <div
+              key={`large-${i}`}
+              className="absolute rounded-full"
+              style={{
+                left: `${10 + i * 11}%`,
+                top: `${15 + (i * 9) % 80}%`,
+                width: `${25 + Math.random() * 35}px`,
+                height: `${25 + Math.random() * 35}px`,
+                background: `radial-gradient(circle, ${currentChapter.themeColor}30 0%, ${currentChapter.themeColor}05 70%, transparent 100%)`,
+                animation: `float ${18 + i * 4}s ease-in-out infinite`,
+                animationDelay: `${i * -2.5}s`,
+                opacity: 0.25 + Math.random() * 0.2,
+                filter: 'blur(6px)',
+              }}
+            />
+          ))}
+          
+          {/* 中等粒子 */}
+          {[...Array(15)].map((_, i) => (
+            <div
+              key={`medium-${i}`}
+              className="absolute rounded-full"
+              style={{
+                left: `${(i * 7 + 2)}%`,
+                top: `${(i * 6 + 5)}%`,
+                width: `${10 + Math.random() * 18}px`,
+                height: `${10 + Math.random() * 18}px`,
+                background: `${currentChapter.themeColor}${Math.floor(Math.random() * 25 + 10).toString(16).padStart(2, '0')}`,
+                animation: `float ${14 + i * 2.5}s linear infinite`,
+                animationDelay: `${i * -1.8}s`,
+                opacity: 0.2 + Math.random() * 0.25,
+                filter: 'blur(2px)',
+              }}
+            />
+          ))}
+          
+          {/* 小粒子 */}
+          {[...Array(25)].map((_, i) => (
+            <div
+              key={`small-${i}`}
+              className="absolute rounded-full"
+              style={{
+                left: `${(i * 4 + 1)}%`,
+                top: `${(i * 3.5 + 2)}%`,
+                width: `${3 + Math.random() * 8}px`,
+                height: `${3 + Math.random() * 8}px`,
+                background: i % 2 === 0 ? `${currentChapter.themeColor}${Math.floor(Math.random() * 30 + 15).toString(16).padStart(2, '0')}` : `${currentChapter.accentColor}${Math.floor(Math.random() * 25 + 12).toString(16).padStart(2, '0')}`,
+                animation: `float ${10 + i * 1.5}s ease-in-out infinite`,
+                animationDelay: `${i * -0.8}s`,
+                opacity: 0.3 + Math.random() * 0.35,
+                filter: 'blur(1px)',
+              }}
+            />
+          ))}
+          
+          {/* 星星闪烁效果 */}
+          {[...Array(30)].map((_, i) => (
+            <div
+              key={`star-${i}`}
+              className="absolute"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                width: `${2 + Math.random() * 3}px`,
+                height: `${2 + Math.random() * 3}px`,
+                background: `white`,
+                borderRadius: '50%',
+                animation: `twinkle ${2 + Math.random() * 3}s ease-in-out infinite`,
+                animationDelay: `${Math.random() * 3}s`,
+                opacity: 0.1 + Math.random() * 0.4,
+                boxShadow: `0 0 ${6 + Math.random() * 10}px 2px rgba(255,255,255,0.25)`,
+              }}
+            />
+          ))}
+        </div>
       </div>
 
       <div className="relative z-10 h-screen flex flex-col">
         {/* Header */}
-        <div className="flex-shrink-0 px-5 py-4 flex items-center gap-3" style={{ background: 'rgba(13,15,20,0.5)', backdropFilter: 'blur(16px)' }}>
+        <div className="flex-shrink-0 px-5 py-4 flex items-center gap-3" style={{ background: 'rgba(35,38,52,0.55)', backdropFilter: 'blur(25px)', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
           <button
             onClick={() => navigate('/')}
-            className="flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200 hover:scale-105 active:scale-95"
-            style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)' }}
+            className="flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-300 hover:scale-110 active:scale-95"
+            style={{ background: 'rgba(255,255,255,0.08)', border: '1.5px solid rgba(255,255,255,0.12)' }}
           >
-            <ArrowLeft size={18} style={{ color: 'rgba(255,255,255,0.7)' }} />
+            <ArrowLeft size={19} style={{ color: 'rgba(255,255,255,0.8)' }} />
           </button>
           <div className="flex-1 min-w-0">
-            <h1 className="text-lg font-black tracking-wider" style={{ color: currentChapter.themeColor }}>LEADERBOARD</h1>
-            <p className="text-xs font-medium" style={{ color: 'rgba(255,255,255,0.45)' }}>选择曲目查看全球排名</p>
+            <h1 className="text-xl font-black tracking-widest" style={{ color: currentChapter.themeColor, textShadow: `0 0 20px ${currentChapter.themeColor}40` }}>LEADERBOARD</h1>
+            <p className="text-xs font-medium mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>选择曲目查看全球排名</p>
           </div>
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl" style={{ background: `${currentChapter.themeColor}12`, border: `1px solid ${currentChapter.themeColor}20` }}>
-            <Trophy size={18} style={{ color: currentChapter.themeColor }} />
+          <div className="flex items-center justify-center w-11 h-11 rounded-xl" style={{ background: `${currentChapter.themeColor}15`, border: `1.5px solid ${currentChapter.themeColor}30` }}>
+            <Trophy size={19} style={{ color: currentChapter.themeColor, filter: `drop-shadow(0 0 8px ${currentChapter.themeColor}30)` }} />
           </div>
         </div>
 
         {/* Chapter tabs */}
-        <div className="flex-shrink-0 flex gap-2 px-4 py-3 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+        <div className="flex-shrink-0 flex gap-3 px-4 py-3.5 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
           {CHAPTERS.map(ch => {
             const isActive = activeChapter === ch.id;
             return (
               <button
                 key={ch.id}
                 onClick={() => setActiveChapter(ch.id)}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-300"
+                className="flex items-center gap-2.5 px-5 py-3 rounded-xl text-sm font-black whitespace-nowrap transition-all duration-300 hover:scale-[1.02]"
                 style={{
-                  background: isActive ? `${ch.themeColor}20` : 'rgba(255,255,255,0.03)',
-                  border: `1.5px solid ${isActive ? ch.themeColor + '50' : 'rgba(255,255,255,0.06)'}`,
-                  color: isActive ? ch.themeColor : 'rgba(255,255,255,0.45)',
-                  boxShadow: isActive ? `0 0 20px ${ch.themeColor}15` : 'none',
+                  background: isActive ? `linear-gradient(135deg, ${ch.themeColor}25, ${ch.themeColor}10)` : 'rgba(255,255,255,0.04)',
+                  border: `1.5px solid ${isActive ? ch.themeColor + '55' : 'rgba(255,255,255,0.08)'}`,
+                  color: isActive ? ch.themeColor : 'rgba(255,255,255,0.5)',
+                  boxShadow: isActive ? `0 0 25px ${ch.themeColor}20` : 'none',
                 }}
               >
-                <div className="w-2 h-2 rounded-full" style={{ background: isActive ? ch.themeColor : 'rgba(255,255,255,0.2)' }} />
+                <div className="w-2.5 h-2.5 rounded-full" style={{ background: isActive ? ch.themeColor : 'rgba(255,255,255,0.25)' }} />
                 {ch.name}
               </button>
             );
@@ -111,10 +187,10 @@ export default function LeaderboardOverview() {
               return (
                 <div
                   key={song.id}
-                  className="relative rounded-2xl overflow-hidden transition-all duration-300"
+                  className="relative rounded-2xl overflow-hidden transition-all duration-400 hover:scale-[1.01] group"
                   style={{
-                    border: `1.5px solid ${song.coverColor}18`,
-                    boxShadow: `0 4px 24px ${song.coverColor}08`,
+                    border: `1.5px solid ${song.coverColor}30`,
+                    boxShadow: `0 8px 35px ${song.coverColor}12`,
                   }}
                 >
                   {/* Song cover as card background */}
@@ -123,62 +199,73 @@ export default function LeaderboardOverview() {
                       <img
                         src={cover}
                         alt=""
-                        className="absolute inset-0 w-full h-full object-cover"
-                        style={{ filter: 'brightness(0.25) saturate(0.6)', opacity: 0.7 }}
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
+                        style={{ filter: 'brightness(0.28) saturate(0.9)', opacity: 0.95 }}
                       />
                       <div className="absolute inset-0" style={{
-                        background: `linear-gradient(135deg, ${song.coverColor}15, rgba(13,15,20,0.7), rgba(13,15,20,0.85))`,
+                        background: `linear-gradient(135deg, ${song.coverColor}22 0%, rgba(42,45,58,0.82) 35%, rgba(35,38,52,0.95) 100%),
+                                     radial-gradient(circle at 12% 25%, ${song.coverColor}30 0%, transparent 55%),
+                                     radial-gradient(circle at 88% 75%, ${song.coverColor}15 0%, transparent 45%)`,
                       }} />
                     </>
                   )}
 
-                  <div className="relative z-10 p-4">
+                  <div className="relative z-10 p-6">
                     {/* Song info row */}
-                    <div className="flex items-center gap-4 mb-4">
+                    <div className="flex items-center gap-4.5 mb-5.5">
                       {/* Large cover thumbnail */}
                       {cover && (
                         <div
-                          className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0"
+                          className="w-24 h-24 rounded-xl overflow-hidden flex-shrink-0"
                           style={{
-                            border: `1.5px solid ${song.coverColor}40`,
-                            boxShadow: `0 4px 16px ${song.coverColor}20`,
+                            border: `2px solid ${song.coverColor}60`,
+                            boxShadow: `0 12px 35px ${song.coverColor}30`,
                           }}
                         >
                           <img src={cover} alt={song.name} className="w-full h-full object-cover" />
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-base font-black truncate" style={{ color: song.coverColor }}>
+                        <h3 className="text-xl font-black truncate" style={{ color: song.coverColor, textShadow: `0 0 25px ${song.coverColor}30` }}>
                           {song.name}
                         </h3>
-                        <p className="text-xs font-medium mt-0.5" style={{ color: 'rgba(255,255,255,0.55)' }}>
+                        <p className="text-sm font-medium mt-1.5" style={{ color: 'rgba(255,255,255,0.78)' }}>
                           {song.artist}
                         </p>
-                        <p className="text-[10px] font-bold mt-1 tracking-wider" style={{ color: 'rgba(255,255,255,0.35)' }}>
+                        <p className="text-[11px] font-black mt-2.5 tracking-widest" style={{ color: 'rgba(255,255,255,0.5)' }}>
                           BPM {song.bpm}
                         </p>
                       </div>
                     </div>
 
                     {/* Difficulty buttons */}
-                    <div className="flex gap-2">
+                    <div className="flex gap-3">
                       {song.difficulties.map(d => {
                         const color = DIFF_COLORS[d.difficulty];
                         return (
                           <button
                             key={d.difficulty}
                             onClick={() => navigate(`/leaderboard/${song.id}/${d.difficulty}`)}
-                            className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 hover:scale-[1.03] active:scale-[0.97]"
+                            className="flex-1 flex items-center justify-center gap-3 px-4 py-3.5 rounded-xl text-sm font-black transition-all duration-300 hover:scale-[1.05] active:scale-[0.95]"
                             style={{
-                              background: `${color}15`,
-                              border: `1.5px solid ${color}30`,
+                              background: `${color}22`,
+                              border: `1.5px solid ${color}45`,
                               color,
-                              minHeight: '40px',
+                              minHeight: '50px',
+                              boxShadow: `0 5px 20px ${color}12`,
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.background = `${color}32`;
+                              e.currentTarget.style.boxShadow = `0 8px 30px ${color}22`;
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.background = `${color}22`;
+                              e.currentTarget.style.boxShadow = `0 5px 20px ${color}12`;
                             }}
                           >
-                            <Trophy size={12} />
+                            <Trophy size={15} />
                             <span>{d.difficulty}</span>
-                            <span style={{ color: `${color}aa` }}>Lv.{d.level}</span>
+                            <span style={{ color: `${color}dd`, fontWeight: '900' }}>Lv.{d.level}</span>
                           </button>
                         );
                       })}
