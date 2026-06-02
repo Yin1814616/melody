@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Trophy } from 'lucide-react';
 import { CHAPTERS } from '@/data/songs';
+import ExplodingChristmasTree from '@/components/ExplodingChristmasTree';
 
 const DIFF_COLORS: Record<string, string> = {
   EZ: '#22c55e',
@@ -42,102 +43,8 @@ export default function LeaderboardOverview() {
   const currentChapter = filteredChapters.find(ch => ch.id === activeChapter) || filteredChapters[0];
 
   return (
-    <div className="min-h-screen bg-[#2a2d3a] text-[#f0f4fa] overflow-hidden relative">
-      {/* Chapter cover as background */}
-      <div className="absolute inset-0">
-        <img
-          src={currentChapter.coverImage}
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{ filter: 'brightness(0.28) saturate(0.85) blur(12px)', transform: 'scale(1.15)' }}
-        />
-        <div className="absolute inset-0" style={{
-          background: `linear-gradient(135deg, ${currentChapter.themeColor}18 0%, rgba(42,45,58,0.75) 20%, rgba(35,38,52,0.95) 60%, rgba(22,24,35,0.98) 100%),
-                       radial-gradient(ellipse at 25% 15%, ${currentChapter.themeColor}22 0%, transparent 50%),
-                       radial-gradient(ellipse at 75% 80%, ${currentChapter.accentColor}18 0%, transparent 45%),
-                       radial-gradient(circle at 50% 50%, ${currentChapter.themeColor}08 0%, transparent 65%)`,
-        }} />
-        
-        {/* 装饰性粒子层 */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {/* 大粒子 */}
-          {[...Array(8)].map((_, i) => (
-            <div
-              key={`large-${i}`}
-              className="absolute rounded-full"
-              style={{
-                left: `${10 + i * 11}%`,
-                top: `${15 + (i * 9) % 80}%`,
-                width: `${25 + Math.random() * 35}px`,
-                height: `${25 + Math.random() * 35}px`,
-                background: `radial-gradient(circle, ${currentChapter.themeColor}30 0%, ${currentChapter.themeColor}05 70%, transparent 100%)`,
-                animation: `float ${18 + i * 4}s ease-in-out infinite`,
-                animationDelay: `${i * -2.5}s`,
-                opacity: 0.25 + Math.random() * 0.2,
-                filter: 'blur(6px)',
-              }}
-            />
-          ))}
-          
-          {/* 中等粒子 */}
-          {[...Array(15)].map((_, i) => (
-            <div
-              key={`medium-${i}`}
-              className="absolute rounded-full"
-              style={{
-                left: `${(i * 7 + 2)}%`,
-                top: `${(i * 6 + 5)}%`,
-                width: `${10 + Math.random() * 18}px`,
-                height: `${10 + Math.random() * 18}px`,
-                background: `${currentChapter.themeColor}${Math.floor(Math.random() * 25 + 10).toString(16).padStart(2, '0')}`,
-                animation: `float ${14 + i * 2.5}s linear infinite`,
-                animationDelay: `${i * -1.8}s`,
-                opacity: 0.2 + Math.random() * 0.25,
-                filter: 'blur(2px)',
-              }}
-            />
-          ))}
-          
-          {/* 小粒子 */}
-          {[...Array(25)].map((_, i) => (
-            <div
-              key={`small-${i}`}
-              className="absolute rounded-full"
-              style={{
-                left: `${(i * 4 + 1)}%`,
-                top: `${(i * 3.5 + 2)}%`,
-                width: `${3 + Math.random() * 8}px`,
-                height: `${3 + Math.random() * 8}px`,
-                background: i % 2 === 0 ? `${currentChapter.themeColor}${Math.floor(Math.random() * 30 + 15).toString(16).padStart(2, '0')}` : `${currentChapter.accentColor}${Math.floor(Math.random() * 25 + 12).toString(16).padStart(2, '0')}`,
-                animation: `float ${10 + i * 1.5}s ease-in-out infinite`,
-                animationDelay: `${i * -0.8}s`,
-                opacity: 0.3 + Math.random() * 0.35,
-                filter: 'blur(1px)',
-              }}
-            />
-          ))}
-          
-          {/* 星星闪烁效果 */}
-          {[...Array(30)].map((_, i) => (
-            <div
-              key={`star-${i}`}
-              className="absolute"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                width: `${2 + Math.random() * 3}px`,
-                height: `${2 + Math.random() * 3}px`,
-                background: `white`,
-                borderRadius: '50%',
-                animation: `twinkle ${2 + Math.random() * 3}s ease-in-out infinite`,
-                animationDelay: `${Math.random() * 3}s`,
-                opacity: 0.1 + Math.random() * 0.4,
-                boxShadow: `0 0 ${6 + Math.random() * 10}px 2px rgba(255,255,255,0.25)`,
-              }}
-            />
-          ))}
-        </div>
-      </div>
+    <div className="min-h-screen text-[#f0f4fa] overflow-hidden relative bg-gradient-to-br from-[#0a0a1a] to-[#1a1a2e]">
+      <ExplodingChristmasTree />
 
       <div className="relative z-10 h-screen flex flex-col">
         {/* Header */}
