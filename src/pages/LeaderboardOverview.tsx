@@ -35,9 +35,11 @@ const SONG_COVERS: Record<string, string> = {
 
 export default function LeaderboardOverview() {
   const navigate = useNavigate();
-  const [activeChapter, setActiveChapter] = useState(CHAPTERS[0].id);
+  // 过滤掉自制章节
+  const filteredChapters = CHAPTERS.filter(ch => ch.id !== 'custom');
+  const [activeChapter, setActiveChapter] = useState(filteredChapters[0].id);
 
-  const currentChapter = CHAPTERS.find(ch => ch.id === activeChapter) || CHAPTERS[0];
+  const currentChapter = filteredChapters.find(ch => ch.id === activeChapter) || filteredChapters[0];
 
   return (
     <div className="min-h-screen bg-[#2a2d3a] text-[#f0f4fa] overflow-hidden relative">
@@ -158,7 +160,7 @@ export default function LeaderboardOverview() {
 
         {/* Chapter tabs */}
         <div className="flex-shrink-0 flex gap-3 px-4 py-3.5 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
-          {CHAPTERS.map(ch => {
+          {filteredChapters.map(ch => {
             const isActive = activeChapter === ch.id;
             return (
               <button
