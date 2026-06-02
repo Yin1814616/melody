@@ -8,16 +8,31 @@ export class AudioManager {
   private _playing: boolean = false;
   private _offset: number = 0;
   private sfxGainNode: GainNode | null = null;
-  // Current musical key for hit sounds to harmonize with BGM
-  private currentKey: number[] = [60, 63, 67]; // Cm chord default
+  private hitSoundBuffer: AudioBuffer | null = null;
 
   async init() {
     this.context = new AudioContext();
     this.gainNode = this.context.createGain();
     this.gainNode.connect(this.context.destination);
     this.sfxGainNode = this.context.createGain();
-    this.sfxGainNode.gain.value = 0.5;
+    this.sfxGainNode.gain.value = 0.8;
     this.sfxGainNode.connect(this.context.destination);
+    await this.loadHitSound();
+  }
+
+  private async loadHitSound() {
+    if (!this.context) await this.init();
+    try {
+      const response = await fetch('/hit.mp3');
+      if (response.ok) {
+        const arrayBuffer = await response.arrayBuffer();
+        this.hitSoundBuffer = await this.context!.decodeAudioData(arrayBuffer);
+      } else {
+        console.warn('Failed to load hit.mp3, using generated sounds');
+      }
+    } catch (e) {
+      console.warn('Error loading hit.mp3:', e);
+    }
   }
 
   async loadFromUrl(url: string, offset: number = 0) {
@@ -94,40 +109,40 @@ export class AudioManager {
   }
 
   /**
-   * Play a hit sound that harmonizes with the current chord.
-   * Each note type has a distinct timbre but uses chord tones.
+   * Play a hit sound using the external MP3 file.
    */
   playHitSound(noteType: string, result: string) {
     if (!this.context || !this.sfxGainNode) return;
     if (result === 'miss') return;
 
+    // Use external MP3 file if available
+    if (this.hitSoundBuffer) {
+      const source = this.context.createBufferSource();
+      source.buffer = this.hitSoundBuffer;
+      source.connect(this.sfxGainNode);
+      source.start();
+      return;
+    }
+
+    // Fallback to generated drum sounds
     const ctx = this.context;
     const now = ctx.currentTime;
-    const chord = this.currentKey;
-
-    // Pick a chord tone for the hit sound (cycle through chord tones)
-    const noteIndex = Math.floor(Math.random() * chord.length);
-    const baseNote = chord[noteIndex];
 
     switch (noteType) {
       case 'tap': {
-        const freq = this.noteFreq(baseNote + 12);
-        this.playBellTone(freq, now, 0.12, 0.55);
+        this.playSnareDrum(now);
         break;
       }
       case 'hold': {
-        const freq = this.noteFreq(baseNote + 12);
-        this.playChimeTone(freq, now, 0.25, 0.5);
+        this.playKickDrum(now);
         break;
       }
       case 'flick': {
-        const freq = this.noteFreq(baseNote + 24);
-        this.playSparkTone(freq, now, 0.08, 0.5);
+        this.playHiHat(now);
         break;
       }
       case 'drag': {
-        const freq = this.noteFreq(baseNote + 7);
-        this.playMalletTone(freq, now, 0.15, 0.45);
+        this.playTomDrum(now);
         break;
       }
     }
@@ -252,6 +267,147 @@ export class AudioManager {
     gain.connect(this.sfxGainNode!);
     osc.start(now);
     osc.stop(now + dur);
+  }
+
+  /** Snare drum: bright, sharp, with noise */
+  private playSnareDrum(now: number) {
+    const ctx = this.context!;
+    
+    const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
+    const noiseData = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < noiseData.length; i++) {
+      noiseData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.05));
+    }
+    
+    const noiseSource = ctx.createBufferSource();
+    noiseSource.buffer = noiseBuffer;
+    
+    const noiseFilter = ctx.createBiquadFilter();
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(2000, now);
+    noiseFilter.Q.setValueAtTime(1, now);
+    
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.7, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    
+    noiseSource.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(this.sfxGainNode!);
+    noiseSource.start(now);
+    
+    const osc = ctx.createOscillator();
+    const oscGain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(200, now);
+    
+    oscGain.gain.setValueAtTime(0.3, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    
+    osc.connect(oscGain);
+    oscGain.connect(this.sfxGainNode!);
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+
+  /** Kick drum: deep, boomy */
+  private playKickDrum(now: number) {
+    const ctx = this.context!;
+    
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(100, now);
+    osc.frequency.exponentialRampToValueAtTime(40, now + 0.15);
+    
+    gain.gain.setValueAtTime(0.8, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    
+    osc.connect(gain);
+    gain.connect(this.sfxGainNode!);
+    osc.start(now);
+    osc.stop(now + 0.2);
+    
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(50, now);
+    osc2.frequency.exponentialRampToValueAtTime(25, now + 0.12);
+    
+    gain2.gain.setValueAtTime(0.5, now);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    
+    osc2.connect(gain2);
+    gain2.connect(this.sfxGainNode!);
+    osc2.start(now);
+    osc2.stop(now + 0.15);
+  }
+
+  /** Hi-hat: crisp, high frequency */
+  private playHiHat(now: number) {
+    const ctx = this.context!;
+    
+    const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 0.06, ctx.sampleRate);
+    const noiseData = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < noiseData.length; i++) {
+      noiseData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.02));
+    }
+    
+    const noiseSource = ctx.createBufferSource();
+    noiseSource.buffer = noiseBuffer;
+    
+    const noiseFilter = ctx.createBiquadFilter();
+    noiseFilter.type = 'highpass';
+    noiseFilter.frequency.setValueAtTime(5000, now);
+    
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.6, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    
+    noiseSource.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(this.sfxGainNode!);
+    noiseSource.start(now);
+  }
+
+  /** Tom drum: warm, mid-range */
+  private playTomDrum(now: number) {
+    const ctx = this.context!;
+    
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(120, now + 0.15);
+    
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(3000, now);
+    
+    gain.gain.setValueAtTime(0.7, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxGainNode!);
+    osc.start(now);
+    osc.stop(now + 0.18);
+    
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(90, now);
+    osc2.frequency.exponentialRampToValueAtTime(60, now + 0.12);
+    
+    gain2.gain.setValueAtTime(0.4, now);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    
+    osc2.connect(gain2);
+    gain2.connect(this.sfxGainNode!);
+    osc2.start(now);
+    osc2.stop(now + 0.15);
   }
 
   /**
