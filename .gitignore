@@ -34,6 +34,12 @@ release-v*/
 release-temp/
 release-final/
 
+# Capacitor / Android
+android/
+.capacitor/
+*.apk
+*.aab
+
 # Phigros raw resources (too large for git)
 public/Phigros_Resource-main/
 public/Phigros_Resource-main.zip

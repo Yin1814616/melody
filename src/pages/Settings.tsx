@@ -243,11 +243,11 @@ export default function Settings() {
               </li>
               <li className="flex items-start gap-2">
                 <span style={{ color: 'rgba(167,139,250,0.6)' }}>•</span>
-                游戏中按 F 键可快速切换辅助定位线
+                游戏中点击左下角按钮可切换辅助定位线
               </li>
               <li className="flex items-start gap-2">
                 <span style={{ color: 'rgba(110,231,183,0.6)' }}>•</span>
-                设置自动保存到本地浏览器
+                设置自动保存到本地
               </li>
             </ul>
           </div>

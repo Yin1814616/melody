@@ -20,6 +20,23 @@ export class AudioManager {
     await this.loadHitSound();
   }
 
+  /** Check if AudioContext is suspended (happens on mobile before user gesture) */
+  get contextSuspended(): boolean {
+    return this.context?.state === 'suspended';
+  }
+
+  /** Resume AudioContext — call from a user gesture handler on mobile */
+  async ensureResumed(): Promise<void> {
+    if (this.context && this.context.state === 'suspended') {
+      try {
+        await this.context.resume();
+        console.log('AudioContext resumed successfully');
+      } catch (e) {
+        console.warn('Failed to resume AudioContext:', e);
+      }
+    }
+  }
+
   private async loadHitSound() {
     if (!this.context) await this.init();
     try {

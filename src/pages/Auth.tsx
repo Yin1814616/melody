@@ -224,9 +224,7 @@ export default function Auth() {
           <div
             className="rounded-2xl p-6"
             style={{
-              background: 'rgba(255,255,255,0.04)',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
+              background: 'rgba(255,255,255,0.08)',
               border: '1px solid rgba(255,255,255,0.08)',
             }}
           >
@@ -240,12 +238,20 @@ export default function Auth() {
                     placeholder="用户名"
                     value={username}
                     onChange={e => setUsername(e.target.value)}
-                    className="w-full pl-12 pr-5 py-4 rounded-xl text-base font-medium outline-none transition-all duration-200"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="next"
+                    className="w-full pl-12 pr-5 py-4 rounded-xl font-medium outline-none transition-all duration-200"
                     style={{
                       background: 'rgba(255,255,255,0.06)',
                       border: '1px solid rgba(255,255,255,0.12)',
                       color: '#fff',
+                      fontSize: '16px',
                       minHeight: '52px',
+                      userSelect: 'text',
+                      WebkitUserSelect: 'text',
                     }}
                   />
                 </div>
@@ -259,13 +265,21 @@ export default function Auth() {
                   placeholder="邮箱"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="next"
                   required
-                  className="w-full pl-12 pr-5 py-4 rounded-xl text-base font-medium outline-none transition-all duration-200"
+                  className="w-full pl-12 pr-5 py-4 rounded-xl font-medium outline-none transition-all duration-200"
                   style={{
                     background: 'rgba(255,255,255,0.06)',
                     border: '1px solid rgba(255,255,255,0.12)',
                     color: '#fff',
+                    fontSize: '16px',
                     minHeight: '52px',
+                    userSelect: 'text',
+                    WebkitUserSelect: 'text',
                   }}
                 />
               </div>
@@ -279,13 +293,21 @@ export default function Auth() {
                     placeholder="密码"
                     value={password}
                     onChange={e => setPassword(e.target.value)}
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="go"
                     required
-                    className="w-full pl-12 pr-5 py-4 rounded-xl text-base font-medium outline-none transition-all duration-200"
+                    className="w-full pl-12 pr-5 py-4 rounded-xl font-medium outline-none transition-all duration-200"
                     style={{
                       background: 'rgba(255,255,255,0.06)',
                       border: '1px solid rgba(255,255,255,0.12)',
                       color: '#fff',
+                      fontSize: '16px',
                       minHeight: '52px',
+                      userSelect: 'text',
+                      WebkitUserSelect: 'text',
                     }}
                   />
                 </div>

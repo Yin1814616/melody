@@ -16,6 +16,7 @@ export default function Play() {
   const startTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [paused, setPaused] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [waitingTap, setWaitingTap] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guideLinesVisible, setGuideLinesVisible] = useState(true);
 
@@ -152,11 +153,8 @@ export default function Play() {
         engine.onPause(() => setPaused(true));
 
         setLoading(false);
-
-        // Auto start after brief delay
-        startTimerRef.current = setTimeout(() => {
-          engine.start();
-        }, 500);
+        // On mobile, AudioContext needs a user gesture — show "Tap to Start"
+        setWaitingTap(true);
       } catch (err) {
         console.error('Failed to load chart:', err);
         setError(`加载失败: ${err instanceof Error ? err.message : String(err)}`);
@@ -200,6 +198,19 @@ export default function Play() {
     navigate('/chapters');
   };
 
+  const handleTapToStart = async () => {
+    const engine = engineRef.current;
+    if (!engine || !waitingTap) return;
+    // Resume AudioContext (critical for mobile — must be called from user gesture)
+    await engine.audio.ensureResumed();
+    setWaitingTap(false);
+    engine.start();
+  };
+
+  const handlePause = () => {
+    engineRef.current?.pause();
+  };
+
   const toggleGuideLines = () => {
     const engine = engineRef.current;
     if (!engine) return;
@@ -227,7 +238,7 @@ export default function Play() {
       />
 
       {/* Guide line toggle — bottom-left corner */}
-      {!loading && !error && !paused && (
+      {!loading && !error && !paused && !waitingTap && (
         <div className="absolute bottom-5 left-5 z-10">
           <button
             onClick={toggleGuideLines}
@@ -237,9 +248,27 @@ export default function Play() {
               border: `1px solid ${guideLinesVisible ? 'rgba(105, 240, 174, 0.3)' : 'rgba(255, 255, 255, 0.12)'}`,
               color: guideLinesVisible ? 'rgba(105, 240, 174, 0.9)' : 'rgba(255, 255, 255, 0.75)',
             }}
-            title="辅助定位线 (F)"
+            title="辅助定位线"
           >
             <Crosshair size={18} />
+          </button>
+        </div>
+      )}
+
+      {/* Pause button — bottom-right corner (for mobile / touch) */}
+      {!loading && !error && !paused && !waitingTap && (
+        <div className="absolute bottom-5 right-5 z-10">
+          <button
+            onClick={handlePause}
+            className="flex items-center justify-center w-11 h-11 rounded-lg transition-all duration-200 hover:scale-110 active:scale-95"
+            style={{
+              background: 'rgba(255, 255, 255, 0.08)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              color: 'rgba(255, 255, 255, 0.75)',
+            }}
+            title="暂停"
+          >
+            <Pause size={18} />
           </button>
         </div>
       )}
@@ -263,6 +292,28 @@ export default function Play() {
           <div className="relative z-10 text-center">
             <div className="w-12 h-12 border-2 border-[#f0f4fa]/30 border-t-[#f0f4fa] rounded-full animate-spin mx-auto mb-4" />
             <p className="text-[#f0f4fa]/90 text-sm font-medium">加载中...</p>
+          </div>
+        </div>
+      )}
+
+      {/* Tap to Start overlay — required for mobile AudioContext */}
+      {waitingTap && !error && (
+        <div
+          className="absolute inset-0 flex items-center justify-center z-25 bg-black/60 backdrop-blur-sm cursor-pointer"
+          onClick={handleTapToStart}
+          onTouchEnd={(e) => { e.preventDefault(); handleTapToStart(); }}
+        >
+          <div className="text-center animate-pulse">
+            <div className="text-6xl mb-6"> </div>
+            <h2
+              className="text-3xl font-bold tracking-widest mb-3"
+              style={{ fontFamily: 'Exo, sans-serif', color: '#f0f4fa' }}
+            >
+              TAP TO START
+            </h2>
+            <p className="text-sm" style={{ color: 'rgba(255,255,255,0.5)' }}>
+              Click or tap anywhere to begin
+            </p>
           </div>
         </div>
       )}
