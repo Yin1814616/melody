@@ -4,6 +4,46 @@
 
 ---
 
+##   Python 后端 → 纯 TypeScript 实现（核心修改）
+
+### 为什么要移植？
+
+谱面生成器最初是一个 **Python FastAPI 后端**，依赖 `librosa`、`numpy`、`beat-this` 等科学计算库。使用前需要：
+
+```
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
+
+这意味着玩家必须手动安装 Python 环境并启动服务，**无法做到"下载 → 双击 → 即玩"**。
+
+### 改了什么？
+
+将 Python 后端 **~1400 行代码完整移植为 TypeScript**，直接集成到 Electron 渲染进程中：
+
+| 原 Python 实现 | TypeScript 实现 |
+|---|---|
+| `librosa.load()` 音频解码 | `AudioContext.decodeAudioData()`（浏览器原生 API） |
+| `librosa.stft()` STFT | 手动 Cooley-Tukey radix-2 FFT + Hann 窗口 |
+| `librosa.feature.rms/centroid/flatness` | 纯 TS 频谱运算 |
+| `librosa.onset.onset_strength/detect` | 频谱通量 + 自适应阈值峰值拾取 |
+| `librosa.beat.beat_track` + `beat-this` | 自相关 BPM 估计 + 动态规划节拍追踪 |
+| `librosa.feature.mfcc` | Mel 滤波器组 + DCT type-II |
+| `librosa.feature.chroma_cqt` | 频率 → MIDI → 音高类映射（STFT 版） |
+| `chart_builder.py` (~350 行) | `chartBuilder.ts`（1:1 移植） |
+| FastAPI `/health` + `/generate-chart` | 本地异步函数 `generateChart(file, options)` |
+
+### 效果
+
+```
+之前：启动 Python 服务 → 连接 localhost:8000 → 生成谱面
+现在：上传 MP3 → 本地分析 → 立即生成 ✅
+```
+
+**零外部依赖、零服务器、完全离线、点击即玩。**
+
+---
+
 ## 项目结构
 
 ```
@@ -204,14 +244,9 @@ ChartData → 进入游戏
 | IN | 4 | 高密度，带半拍回声 |
 | AT | 4 | 极高密度，副歌段双判定线 |
 
-### 原 Python 后端
+### 移植来源
 
-谱面生成器最初是 Python 后端 (`melody-lllx/melody-generator/`)：
-- `analyzer.py` — librosa 音频分析 (依赖 numpy/soundfile/beat-this)
-- `chart_builder.py` — 谱面构建
-- `main.py` — FastAPI 服务 (端口 8000)
-
-已于本项目移植为纯 TypeScript 实现，**无需 Python 环境，完全离线可用**。
+原 Python 代码见 `melody-lllx/melody-generator/`（`analyzer.py` / `chart_builder.py` / `main.py`），详细移植过程见[顶部说明](#-python-后端--纯-typescript-实现核心修改)。
 
 ---
 
